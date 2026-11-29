@@ -170,7 +170,7 @@ def area_svg(
     )
 
     leyenda = "".join(
-        f'<span class="grafico-leyenda-item"><span class="grafico-punto" style="background:var(--chart-{serie.tono})">'
+        f'<span class="grafico-leyenda-item"><span class="grafico-punto tono-{serie.tono}">'
         f'</span>{_escapar(serie.nombre)}</span>'
         for serie, _ in series
     )
@@ -244,7 +244,7 @@ def dona_svg(
 
     total = sum(max(0.0, p[1]) for p in porciones) or 1.0
     leyenda = "".join(
-        f'<li><span class="grafico-punto" style="background:var(--chart-{i % 5 + 1})"></span>'
+        f'<li><span class="grafico-punto tono-{i % 5 + 1}"></span>'
         f'<span class="grafico-leyenda-nombre">{_escapar(nombre)}</span>'
         f'<span class="grafico-leyenda-valor">{_escapar(valor)}</span>'
         f'<span class="grafico-leyenda-pct">{round(max(0.0, fraccion) / total * 100)} %</span></li>'

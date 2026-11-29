@@ -1,11 +1,12 @@
 {% extends 'base.html' %}{% block title %}Licencia{% endblock %}{% block content %}
+<script src="/static/licencia.js" defer></script>
 <div class="page-heading">
   <div>
     <p class="eyebrow">ESTADO DE LA APLICACIÓN</p>
     <h1>Licencia</h1>
     <p class="muted">Gestión, solicitud y activación de la licencia de DShalev.</p>
   </div>
-  <div class="heading-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+  <div class="heading-actions">
     <a href="/licencia/solicitar" class="primary-button" id="licencia-solicitar">Solicitar</a>
     <a href="/licencia/activar" class="secondary-button">Activar</a>
     {% if licencia_info and licencia_info.instalada and licencia_info.id %}
@@ -19,7 +20,7 @@
 </div>
 
 {% if licencia_info and licencia_info.aviso_reloj %}
-<div class="notice warning" role="alert" style="margin-bottom: 1.5rem;">
+<div class="notice warning licencia-aviso" role="alert">
   <strong>Aviso del reloj:</strong> {{ licencia_info.aviso_reloj }}
 </div>
 {% endif %}
@@ -35,7 +36,7 @@
     </div>
 
     {% if licencia_info and licencia_info.instalada %}
-    <div class="detail-group" style="margin-bottom: 1.5rem; display: grid; gap: 0.75rem;">
+    <div class="detail-group licencia-aviso">
       <p><strong>Estado:</strong> 
         <span class="stock-badge {% if licencia_info.estado in ('ACTIVA', 'PERPETUA') %}normal{% elif licencia_info.estado == 'VENCIDA' %}critical{% else %}low{% endif %}">
           {{ licencia_info.estado }}
@@ -50,18 +51,18 @@
       <p><strong>Última comprobación:</strong> {{ licencia_info.comprobada_en }}</p>
     </div>
     {% else %}
-    <div class="notice info" style="margin-bottom: 1.5rem;">
+    <div class="notice info licencia-aviso">
       <p>No hay ninguna licencia comercial activada en este equipo.</p>
       <p class="tiny">Puedes solicitar una nueva licencia por WhatsApp o SMS y activarla en pocos minutos.</p>
     </div>
-    <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
+    <div class="licencia-botones">
       <a href="/licencia/solicitar" class="primary-button">Solicitar</a>
       <a href="/licencia/activar" class="secondary-button">Activar</a>
     </div>
     {% endif %}
 
     {% if licencia_info and licencia_info.instalada and comercial_habilitada %}
-    <form action="/licencia/estado" method="post" style="margin-top: 1rem;">
+    <form action="/licencia/estado" method="post" class="licencia-form">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <button type="submit" class="secondary-button">Consultar</button>
     </form>
@@ -79,32 +80,32 @@
 
     <div class="form-stack">
       <label for="campo-device-id">Device ID (Identificador de hardware)
-        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
-          <input id="campo-device-id" type="text" readonly value="{{ licencia_info.device_id or 'No disponible' }}" class="code-input" style="flex: 1; font-family: monospace;" onclick="this.select();">
-          <button type="button" class="quiet-button" onclick="navigator.clipboard.writeText(document.getElementById('campo-device-id').value); this.textContent='Copiado'; setTimeout(()=>this.textContent='Copiar', 2000);">Copiar</button>
+        <div class="campo-codigo">
+          <input id="campo-device-id" type="text" readonly value="{{ licencia_info.device_id or 'No disponible' }}" class="code-input" data-seleccionar>
+          <button type="button" class="quiet-button" data-copiar="campo-device-id">Copiar</button>
         </div>
       </label>
 
       <label for="identidad-huella">Huella de la instalación (Thumbprint P-256)
-        <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.25rem;">
-          <input id="identidad-huella" type="text" readonly value="{{ licencia_info.huella or 'No disponible' }}" class="code-input" style="flex: 1; font-family: monospace;" onclick="this.select();">
-          <button type="button" class="quiet-button" onclick="navigator.clipboard.writeText(document.getElementById('identidad-huella').value); this.textContent='Copiado'; setTimeout(()=>this.textContent='Copiar', 2000);">Copiar</button>
+        <div class="campo-codigo">
+          <input id="identidad-huella" type="text" readonly value="{{ licencia_info.huella or 'No disponible' }}" class="code-input" data-seleccionar>
+          <button type="button" class="quiet-button" data-copiar="identidad-huella">Copiar</button>
         </div>
         <small class="muted">Identificador único local derivado de la clave privada anclada en este equipo.</small>
       </label>
     </div>
 
-    <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color, #e2e8f0); padding-top: 1rem;">
+    <div class="licencia-bloque">
       <p class="eyebrow">CANJE POR CÓDIGO (PRODUCCIÓN)</p>
       {% if not comercial_habilitada %}
       <p class="tiny muted">{{ motivo_licencia }}</p>
       {% endif %}
-      <form action="/licencia/canjear" method="post" style="margin-top: 0.5rem;">
+      <form action="/licencia/canjear" method="post" class="licencia-form licencia-form--ajustado">
         <input type="hidden" name="csrf" value="{{ csrf }}">
         <label for="codigo-canje">Código de canje (16 caracteres)
-          <input id="codigo-canje" name="codigo_canje" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" class="code-input" style="width: 100%; font-family: monospace; margin-top: 0.25rem;" {% if not comercial_habilitada %}disabled{% endif %} autocomplete="off" spellcheck="false">
+          <input id="codigo-canje" name="codigo_canje" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" class="code-input" {% if not comercial_habilitada %}disabled{% endif %} autocomplete="off" spellcheck="false">
         </label>
-        <button type="submit" class="secondary-button" style="margin-top: 0.75rem;" {% if not comercial_habilitada %}disabled{% endif %}>Canjear / Renovar</button>
+        <button type="submit" class="secondary-button licencia-boton" {% if not comercial_habilitada %}disabled{% endif %}>Canjear / Renovar</button>
       </form>
     </div>
   </section>

@@ -24,11 +24,11 @@
       <input type="hidden" name="csrf" value="{{ csrf }}">
 
       <label for="campo-texto-licencia">Mensaje recibido o código SPVI2
-        <textarea id="campo-texto-licencia" name="texto_licencia" rows="8" required placeholder="Pega aquí el mensaje completo o el código que comienza con SPVI2:..." class="code-input" style="width: 100%; font-family: monospace; resize: vertical; margin-top: 0.25rem;" spellcheck="false" autocomplete="off"></textarea>
+        <textarea id="campo-texto-licencia" name="texto_licencia" rows="8" required placeholder="Pega aquí el mensaje completo o el código que comienza con SPVI2:..." class="code-input" spellcheck="false" autocomplete="off"></textarea>
         <small class="muted">Puedes pegar todo el texto del chat: el sistema extrae automáticamente la licencia de 210 caracteres.</small>
       </label>
 
-      <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem;">
+      <div class="licencia-acciones">
         <button type="submit" class="primary-button">Activar</button>
         <a href="/licencia" class="quiet-button">Cancelar</a>
       </div>
@@ -44,11 +44,11 @@
       <span class="icon-tile">ℹ️</span>
     </div>
 
-    <div class="detail-group" style="display: grid; gap: 0.75rem;">
+    <div class="detail-group">
       <p>1. <strong>Copia el mensaje:</strong> Cuando el operador procese tu solicitud, te enviará un mensaje con un código cifrado que empieza con <code>SPVI2:</code>.</p>
       <p>2. <strong>Pégalo completo:</strong> No te preocupes por espacios, saltos de línea ni textos adicionales; el validador filtrará el contenido exacto.</p>
       <p>3. <strong>Activación instantánea:</strong> La firma criptográfica de GL se comprobará de inmediato y tu instalación quedará activada sin requerir conexión a internet.</p>
-      <div class="notice info" style="margin-top: 1rem;">
+      <div class="notice info licencia-aviso-arriba">
         <p class="tiny">Si el mensaje llegó dividido por SMS o incompleto, asegúrate de unir todas las partes antes de pulsar Activar.</p>
       </div>
     </div>

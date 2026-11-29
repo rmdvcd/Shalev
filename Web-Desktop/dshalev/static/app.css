@@ -370,6 +370,7 @@ summary{
 
 .heading-actions{
   display:flex;
+  flex-wrap:wrap;
   gap:10px
 }
 
@@ -2145,4 +2146,174 @@ html[data-theme="oscuro"] .primary-button:hover{
 .grafico-leyenda-pct{
   font-variant-numeric:tabular-nums;
   color:var(--text-muted)
+}
+
+/* Puntos de color de las leyendas: el tono va en una clase, no en `style="background:..."`, porque la CSP
+   `style-src 'self'` bloquea los estilos en línea. Son los mismos tokens `--chart-N` que usan los trazos. */
+.grafico-punto.tono-1{
+  background:var(--chart-1)
+}
+
+.grafico-punto.tono-2{
+  background:var(--chart-2)
+}
+
+.grafico-punto.tono-3{
+  background:var(--chart-3)
+}
+
+.grafico-punto.tono-4{
+  background:var(--chart-4)
+}
+
+.grafico-punto.tono-5{
+  background:var(--chart-5)
+}
+
+/* ---- Licencia (estado, solicitud y activación) ----
+   Misma razón que los puntos de leyenda: todo lo que antes iba en atributos `style` vive aquí, para que la CSP
+   `style-src 'self'` no descarte el diseño. Los colores usan los tokens del tema (claro y oscuro) en lugar de
+   valores fijos con respaldo. */
+.aviso-enlace{
+  margin-left:8px;
+  text-decoration:underline
+}
+
+.detail-group{
+  display:grid;
+  gap:12px
+}
+
+.code-input{
+  width:100%;
+  margin-top:4px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  resize:vertical
+}
+
+.campo-codigo{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:4px
+}
+
+.campo-codigo .code-input{
+  flex:1;
+  min-width:0;
+  width:auto;
+  margin-top:0
+}
+
+.licencia-aviso{
+  margin-bottom:24px
+}
+
+.licencia-aviso-arriba{
+  margin-top:16px
+}
+
+.licencia-aviso-arriba--amplio{
+  margin-top:24px
+}
+
+.licencia-acciones{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:12px;
+  margin-top:16px
+}
+
+.licencia-acciones--ajustada{
+  gap:8px;
+  margin-top:8px
+}
+
+.licencia-botones{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:24px
+}
+
+.licencia-bloque{
+  margin-top:24px;
+  padding-top:16px;
+  border-top:1px solid var(--line)
+}
+
+.licencia-bloque--amplio{
+  margin-top:32px
+}
+
+.licencia-form{
+  margin-top:16px
+}
+
+.licencia-form--ajustado{
+  margin-top:8px
+}
+
+.licencia-boton{
+  margin-top:12px
+}
+
+.licencia-paso{
+  margin-top:16px
+}
+
+.licencia-rejilla{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px
+}
+
+.licencia-precio{
+  font-size:20px;
+  color:var(--accent)
+}
+
+.licencia-desglose{
+  display:flex;
+  justify-content:space-between;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line)
+}
+
+.licencia-total{
+  display:flex;
+  justify-content:space-between;
+  margin-top:8px;
+  font-size:18px
+}
+
+.licencia-total strong{
+  color:var(--accent)
+}
+
+.licencia-pago{
+  margin-top:16px;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm)
+}
+
+.licencia-pago h3{
+  margin-top:0
+}
+
+.licencia-metodo{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:8px;
+  padding:8px;
+  border-radius:var(--radius-sm);
+  background:var(--surface-2)
+}
+
+.licencia-metodo-nota{
+  display:block
 }

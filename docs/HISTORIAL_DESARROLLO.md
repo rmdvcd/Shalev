@@ -1,3 +1,25 @@
+## La CSP del escritorio descartaba estilos y guiones en línea (2026-11-28)
+
+- **Objetivo:** la cabecera `Content-Security-Policy` de DShalev ya declaraba `style-src 'self'` y `script-src 'self'`,
+  pero las pantallas de licencia y los puntos de leyenda seguían usando `style="..."`, `onclick`/`onchange` y un
+  `<script>` incrustado. El navegador los descartaba en silencio: los puntos de la leyenda salían sin color, el botón
+  Copiar no copiaba y el cálculo estimado del precio no se actualizaba al cambiar el plan.
+- **Qué se hizo.** Los colores de leyenda pasan a clases `grafico-punto tono-1..5` (`--chart-N`); los estilos de
+  `/licencia`, `/licencia/solicitar` y `/licencia/activar` viven en el bloque «Licencia» de `app.css`; y los
+  manejadores pasan a `static/licencia.js` con `data-copiar`, `data-copiar-texto` y `data-seleccionar`. La calculadora
+  lee su configuración de los `data-*` de `#form-licencia`.
+- **Tokens, no valores fijos.** Los `style` en línea usaban respaldos que no existen en el tema (`--border-color`,
+  `--primary-accent`, `--surface-bg`), así que el borde salía siempre claro. Ahora usan `--line`, `--accent` y
+  `--surface-2`, y el borde y el fondo del campo siguen el tema oscuro. Los radios usan `--radius-sm`, como exige
+  `test_diseno_guia`.
+- **Regresión:** `tests/test_csp_estilos.py` (4 pruebas): la cabecera sigue sin `unsafe-inline`, ninguna página lleva
+  `style=`, manejadores en línea ni `<script>` sin `src`, y las leyendas usan clases de tono.
+- **Verificado aquí:** `pytest` Web **353/353** y la app real en `127.0.0.1:47813`: los seis puntos de leyenda con
+  color calculado (`#2b4fa3`, `#b4541a`, `#2f6f80`), ningún atributo `style` del propio documento, Copiar cambia a
+  «Copiado» y la calculadora pasa de 6 000 a 50 000 (anual) y a 68 000 con dos secundarias. **No verificado:**
+  lectores de pantalla ni otros navegadores. `test_sync_server` sigue siendo intermitente (falló dos veces antes de
+  este cambio y pasó en la última corrida); no lo toca esta entrada.
+
 ## Navegación de DShalev alineada a Android y perfil del negocio (2026-11-24)
 
 - **Objetivo:** acercar la estructura del escritorio a las cinco pestañas principales de Android, manteniendo las
