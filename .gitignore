@@ -1,0 +1,39 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+# P19 — firma de release: NUNCA al repositorio
+keystore.properties
+*.jks
+*.keystore
+
+# PDF histórico generado de maquetas/exportaciones: conservar fuera de git
+Shalev_*_capturas_y_exportaciones.pdf
+
+# Entornos y cachés locales para las herramientas Python y multimedia
+__pycache__/
+.venv/
+.cache/
+
+# Caché local de Kotlin
+.kotlin/
+
+# Material sensible generado localmente
+*.pem
+*.key
+
+# Sesiones de navegador de depuración (logs/capturas locales, no código): auditoría 2026-10-14 (D-06)
+.playwright-mcp/
+
+# Registros locales de compilación o depuración USB
+build_*.log
+*.log
+app_usb_check/
+.superpowers/
+
+# Lote temporal de fotos del seed (se regenera con verificar_fotos_seed.py desde seed_fotos/)
+tools/seed_demo/fotos_seed/
+

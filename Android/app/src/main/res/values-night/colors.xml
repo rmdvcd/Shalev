@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="shalev_window_background">#0F1318</color> <!-- = ColorTokens.D_BACKGROUND (0.21.3) -->
+</resources>
