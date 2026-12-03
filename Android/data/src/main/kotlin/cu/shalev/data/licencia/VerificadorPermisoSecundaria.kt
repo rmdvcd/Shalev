@@ -18,15 +18,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 0.31.0 y Corrección D1 (IMPLEMENTACION_SHALEV.md §3.1 y §3.2):
+ * 0.31.0 y Corrección D1 (contrato en `docs/GL_ESPECIFICACION.md`):
  * Comprueba el **permiso firmado** que la app principal manda junto con su licencia,
  * exigiendo anclaje criptográfico estricto a la firma de GL (fail-closed):
  *
  *  - Sin permiso presente: la licencia queda **bloqueada** (nunca se acepta sin permiso).
- *  - §3.1 Canje: anclado con la licencia primaria firmada por el servicio GL (`primariaLicenseJson`),
+ *  - Caso canje: anclado con la licencia primaria firmada por el servicio GL (`primariaLicenseJson`),
  *    de donde se extrae `devicePublicKey` (cuyo SHA-256 coincide con `deviceThumbprint`).
  *    El sub-token se valida exclusivamente con ese `devicePublicKey` anclado (rechaza claves ajenas).
- *  - §3.2 SPVI2: divulga `okm` (44 B) + `spvi2` + `primariaDeviceId` + `primariaDevicePub` (33 B).
+ *  - Caso SPVI2: divulga `okm` (44 B) + `spvi2` + `primariaDeviceId` + `primariaDevicePub` (33 B).
  *    La secundaria verifica la firma GL de `SPVI2`, descifra con `okm`, comprueba la huella
  *    del cuerpo contra `primariaDeviceId` y `primariaDevicePub`, y comprueba que la cuota autorizada
  *    coincida con el permiso firmado.
@@ -79,15 +79,15 @@ class VerificadorPermisoSecundaria @Inject constructor(
     )
 
     /**
-     * Resuelve la clave de la principal verificando su anclaje a una firma de GL (§3.1 Canje o §3.2 SPVI2).
+     * Resuelve la clave de la principal verificando su anclaje a una firma de GL (canje o SPVI2).
      */
     private fun resolverClaveAnclada(licencia: LicenciaDto): ClaveAnclada? {
-        // Caso §3.1: Primaria con licencia de canje
+        // Caso canje: primaria con licencia de canje
         if (!licencia.primariaLicenseJson.isNullOrBlank()) {
             return verificarAnclajeCanje(licencia.primariaLicenseJson, licencia.firmaPub)
         }
 
-        // Caso §3.2: Primaria con licencia SPVI2
+        // Caso SPVI2: primaria con licencia SPVI2
         if (!licencia.spvi2.isNullOrBlank() && !licencia.okm.isNullOrBlank() &&
             !licencia.primariaDeviceId.isNullOrBlank() && !licencia.primariaDevicePub.isNullOrBlank()
         ) {

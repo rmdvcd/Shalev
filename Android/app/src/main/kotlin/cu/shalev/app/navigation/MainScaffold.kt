@@ -156,7 +156,7 @@ fun MainScaffold(snapshot: Licencia) {
         LaunchedEffect(Unit) {
             if (cu.shalev.app.onboarding.TourPendiente.consumirVincularSecundaria()) nav.navigateTo(Route.VincularSecundaria)
         }
-        // 0.25.0 (§3.4, §6.2): consulta semanal (revocaciones + versión) al abrir la app; nada en segundo plano.
+        // 0.25.0: consulta semanal (revocaciones + versión) al abrir la app; nada en segundo plano.
         val actualizacionVm: cu.shalev.app.actualizacion.ActualizacionViewModel = hiltViewModel()
         LaunchedEffect(Unit) { actualizacionVm.alAbrir() }
         Box(

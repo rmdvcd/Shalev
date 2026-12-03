@@ -55,7 +55,7 @@ emite American International Services y la segunda Financiera CIMEX, así que se
 - No se valida Luhn, ni la titularidad, ni la moneda, ni la capacidad de recibir transferencias.
 
 En la hoja de edición, la vista previa escribe el código que decidió la miniatura: **«Código de banco 1299 ·
-orientativo»**. En iOS la misma regla vive en `bancoCubano(_:)` dentro de `SettingsView.swift`.
+orientativo»**.
 
 ## Presentación
 

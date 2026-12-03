@@ -1,10 +1,10 @@
 # Especificación del contrato Shalev ⇄ GL (referencia oficial, 0.24.0+)
 
 Texto aportado por el usuario en el Prompt 70 y comprobado contra el código de Shalev y el vector dorado
-(`GoldenVectorTest.kt` y `tools/licencia/probar_gl.py`, reproducido byte a byte en Kotlin, Swift y Python).
+(`GoldenVectorTest.kt` y `tools/licencia/probar_gl.py`, reproducido byte a byte en Kotlin y Python).
 Única corrección respecto al original: el punto 2a (fin del código `SPVI2:`), marcado con **[corregido]**.
 Las ampliaciones posteriores cubren recuperación (`recupera`), lista firmada de revocaciones (`revocadas.json`) y
-ampliación de apps secundarias (`amplia`, parche para `rmdvcd/GL` en `docs/gl-ampliar-secundarias.patch`).
+ampliación de apps secundarias (`amplia`).
 Las mitigaciones del sistema de licencias de GL (clave maestra solo en builds de depuración, sub-tokens de las apps
 secundarias y AAD canónica del envelope v1) están en `LICENSE_CLIENT.md` §10–§11.
 
@@ -144,6 +144,45 @@ Primitivas (implementa exactamente así en tu lenguaje).
 ## Ampliación v1.1+: Directorio de Confianza y Canje Directo
 
 A partir de la versión 1.1 del ecosistema Shalev:
-1. **Directorio de Confianza v1 (`directorio.json`):** especificado en el Anexo A de `IMPLEMENTACION_SHALEV.md`. Las claves públicas de firma (`gl-sign-*`) y de intercambio (`gl-ecdh-*`) son distribuidas dinámicamente y autenticadas por pares raíz P-256 fijados (`Raíz A` y `Raíz B`). La app valida el sobre `{ datos: "...", firma: "r||s", raiz: "A" }` con anti-retroceso estricto sobre `seq` y ventana temporal `desde`/`hasta`.
-2. **Canje Directo v1:** especificado en el Anexo B de `IMPLEMENTACION_SHALEV.md`. Permite canjear códigos comerciales de 16 caracteres directamente contra el servicio HTTP/JSON canónico de GL, utilizando autenticación mutua por transcripción canónica (`REDEEM-REQ-v1`, `REDEEM-RESP-v1`) y firma ECDSA P-256 de la identidad del dispositivo. Convive de forma transparente con el protocolo offline `SPVI2:`.
+1. **Directorio de Confianza v1 (`directorio.json`):** especificado en el Anexo A de este documento. Las claves públicas de firma (`gl-sign-*`) y de intercambio (`gl-ecdh-*`) son distribuidas dinámicamente y autenticadas por pares raíz P-256 fijados (`Raíz A` y `Raíz B`). La app valida el sobre `{ datos: "...", firma: "r||s", raiz: "A" }` con anti-retroceso estricto sobre `seq` y ventana temporal `desde`/`hasta`.
+2. **Canje Directo v1:** especificado en el Anexo B de este documento. Permite canjear códigos comerciales de 16 caracteres directamente contra el servicio HTTP/JSON canónico de GL, utilizando autenticación mutua por transcripción canónica (`REDEEM-REQ-v1`, `REDEEM-RESP-v1`) y firma ECDSA P-256 de la identidad del dispositivo. Convive de forma transparente con el protocolo offline `SPVI2:`.
 
+---
+
+## Anexo A — Directorio de confianza v1
+
+Archivo `directorio.json`, publicado como *asset* de la Release `revocaciones` del repositorio de Shalev:
+
+```json
+{ "datos": "<JSON como texto>", "firma": "<Base64url r‖s>", "raiz": "A" }
+```
+
+- `firma`: ECDSA P-256/SHA-256, formato crudo `r‖s` (64 B), de una **clave raíz** sobre `UTF-8("SPVI-DIR1|") ‖ UTF-8(datos)`. Se firma el texto exacto de `datos` (sin canonicalización JSON). `raiz` (`"A"`/`"B"`) es informativo; el cliente puede probar ambas.
+- `datos`:
+
+```json
+{"v":1,"seq":7,"emitidaEn":1790000000,
+ "claves":[{"kid":"gl-sign-v1","uso":"firma","spki":"<Base64 estándar SPKI P-256>",
+            "huella":"sha256:xxxx:…","desde":1790000000,"hasta":null,"estado":"vigente"}],
+ "canje":{"endpoint_base":"https://gl.example","app_ids":{"SHALEV-ANDROID":"SHALEV-ANDROID"}}}
+```
+
+El bloque `canje` es opcional: `endpoint_base` es la única base HTTPS autorizada para canjear
+(vacío o ausente = canje cerrado) y `app_ids` son los identificadores de producto aceptados.
+
+Validación del cliente: tamaño ≤ 64 KiB; `v == 1`; `seq` **estrictamente mayor** que el guardado (anti-retroceso; mismo `seq` con contenido idéntico es idempotente); cada `spki` es P-256 y `huella == SHA-256(DER)` en hex agrupado; a lo sumo una clave `ecdh` con `estado: "vigente"`; campos desconocidos se ignoran.
+
+Semántica:
+- `uso:"firma"`: valida licencias y listas con `emitidaEn` en `[desde, hasta]` (`hasta:null` = sin límite). `estado:"comprometida"` ⇒ se rechaza todo lo firmado por esa clave.
+- `uso:"ecdh"`: la `vigente` cifra solicitudes nuevas; las `retirada` no se usan para cifrar.
+- `uso:"canje"`: clave pública del servicio (`kid` p. ej. `gl-redeem-v1`).
+- **Raíces:** dos claves públicas (A y B) fijadas en el build. **Bootstrap:** el build embebe un `directorio-bootstrap.json` firmado; en cada arranque se re-verifica y se usa el de mayor `seq` entre bootstrap y caché descargada.
+
+Límites: no protege contra el robo de una raíz con su passphrase; una clave retirada sigue válida para licencias con `emitidaEn` dentro de su ventana (un atacante con esa clave podría fechar una licencia dentro de ella: se mitiga marcándola `comprometida`).
+
+## Anexo B — Cambios del protocolo de canje (v1 compatible)
+
+- Nuevo error `CLOCK_SKEW` (HTTP 400) para `requestedAt` fuera de la ventana; el JSON de error incluye `serverTime` (ISO ms `Z`) solo en este error.
+- Nuevo `GET /v1/time` → `{"v":1,"ok":true,"now":"<ISO ms Z>"}`; sin autenticación; `cache-control: no-store`; limitado por IP.
+- `/v1/redeem` y `/v1/status` sin cambios de forma. Tras revocación o transferencia, `/v1/status` devuelve `REVOCADA` también para las licencias absorbidas por rollover.
+- La licencia (`GL-REDEEM-LICENSE1`), el sub-token (`GL-REDEEM-SUB1`) y los transcripts **no cambian**.

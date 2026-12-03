@@ -27,7 +27,7 @@ import java.util.UUID
 import kotlinx.serialization.json.Json
 
 /**
- * Emisor simulado (0.23.0): hace lo que debe hacer GL según `docs/GL_PROMPT_0.23.md`: descifra la solicitud compacta
+ * Emisor simulado (0.23.0): hace lo que debe hacer GL según `docs/GL_ESPECIFICACION.md`: descifra la solicitud compacta
  * (`SPVIR1:`) y responde SIEMPRE con la licencia corta cifrada (`SPVI2:`) en el formato «características + renglón +
  * código». [issueLarga] emite la licencia larga v1 de antes (para probar que ya no se activa y que la instalada sigue).
  */

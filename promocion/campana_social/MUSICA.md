@@ -1,5 +1,8 @@
 # Dos variantes del reel con soundtrack
 
+> Los MP3, reels y collages citados aquí no se versionan: se regeneran con `tools/seed_demo/` y
+> `tools/video_*` (ver `promocion/README.md`).
+
 Se reutilizan las siete escenas de capturas reales y los mensajes de la campaña. No se ha modificado la app. El reel original sin música se conserva.
 
 ## Archivos

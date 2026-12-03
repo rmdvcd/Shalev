@@ -9,11 +9,11 @@
 7. Verificar migración por QR entre dos teléfonos Android. Si cambia el cliente de licencias, completar también una prueba de extremo a extremo con GL real y preservar la compatibilidad con licencias heredadas instaladas.
 8. Para una publicación, seguir [RELEASE.md](RELEASE.md): firmar con el keystore de release, verificar el APK/AAB y completar la prueba de humo.
 9. Anotar en `docs/VERIFICACION.md` el SHA, comandos ejecutados y resultados observados. Diferenciar explícitamente pruebas que pasaron, fallaron, no se pudieron ejecutar o están pendientes.
-10. Para las repruebas de Perfil/cantidad Android y de nombres/retiro/responsive DShalev de la rama actual, seguir [PRUEBAS_IA_SHALEV_DSHALEV.md](PRUEBAS_IA_SHALEV_DSHALEV.md). `PRUEBAS_VENTANAS_ANDROID.md` y `PRUEBAS_VENTANAS_DSHALEV.md` contienen líneas base históricas, no validan los cambios posteriores.
+10. Para las repruebas de Perfil y cantidad de la rama actual, seguir [PRUEBAS_VENTANAS_ANDROID.md](PRUEBAS_VENTANAS_ANDROID.md); sus líneas base históricas no validan por sí solas los cambios posteriores.
 
 ## Conversión de roles e importación autorizada de la base — integración pendiente (2026-11-15)
 
-La funcionalidad está en una rama de trabajo basada en 1.0.1; esta lista no afirma que las pruebas se hayan ejecutado ni que exista una sesión real entre teléfonos. El entorno de esta revisión carece de Java/JDK, Android SDK, Swift y Xcode.
+La funcionalidad está en una rama de trabajo basada en 1.0.1; esta lista no afirma que las pruebas se hayan ejecutado ni que exista una sesión real entre teléfonos. El entorno de esta revisión carece de Java/JDK y Android SDK.
 
 **Regresiones automatizadas añadidas o asociadas a la integración (pendientes de ejecutar):**
 
@@ -21,9 +21,9 @@ La funcionalidad está en una rama de trabajo basada en 1.0.1; esta lista no afi
 - `CopiaBaseSyncTest`: no exporta ni sirve bloques a empleados inactivos, solicitud distinta o estado no autorizado; una solicitud autorizada transmite bloques contiguos, una sola copia y fin de archivo.
 - `Version020SyncTest`: ida y vuelta de mensajes de solicitud, bloque y acuse del protocolo.
 - `EsquemaTest.migracion20a21ConservaLosEmpleadosYAnadeLaSolicitudDeImportacion`: migración Room 20→21 con conservación de la fila.
-- `AndroidBackupTests.testPortableBackupsOmitImportAuthorizationState`: el respaldo portable iOS no hereda ids/estados temporales de autorización.
+- `AndroidBackupTests.testPortableBackupsOmitImportAuthorizationState`: el respaldo portable no hereda ids/estados temporales de autorización.
 
-**Prueba manual de aceptación en dos teléfonos (Android↔Android y Android↔iOS):**
+**Prueba manual de aceptación en dos teléfonos Android:**
 
 1. Principal con datos y sin respaldo registrado: confirmar que no se puede convertir; exportar una copia y repetir. Separadamente probar el único bypass: configuración inicial, opción Secundaria elegida y ninguna app de empleado vinculada.
 2. Vincular a una principal y confirmar que el teléfono convertido no conserva sus datos anteriores; comprobar que el respaldo manual previo sigue intacto y puede recuperarse de forma explícita.
@@ -52,6 +52,6 @@ Consultar el SHA y resultados en [docs/VERIFICACION.md](docs/VERIFICACION.md), s
 
 Este registro no sustituye el cierre Android del 13/11/2026 en CI, documentado por SHA en [docs/VERIFICACION.md](docs/VERIFICACION.md).
 
-Este contenedor no tiene `java`/JDK, Android SDK ni Xcode; por tanto, `shalevTests`, `shalevCheck`, compilación/instrumentados Android y `swift test` no se ejecutaron aquí. La IA en el PC real debe comprobar su propio toolchain; los resultados de otros equipos no aplican automáticamente.
+Este contenedor no tiene `java`/JDK ni Android SDK; por tanto, `shalevTests`, `shalevCheck` y la compilación/instrumentados Android no se ejecutaron aquí. La IA en el PC real debe comprobar su propio toolchain; los resultados de otros equipos no aplican automáticamente.
 
-En esta revisión se ejecutó desde `Web-Desktop/` la suite Python (`.venv/bin/python -m pytest -q`: **201 passed**, un aviso de deprecación) y `compileall`; `git diff --check` pasó. No consta ejecución en esta revisión de `npm test`, del EXE Windows ni de una prueba visual con navegador operativo. El intento de iniciar Chromium portátil en Arena quedó bloqueado por `libnspr4.so`/`libnss3.so`; sigue pendiente validar el layout real. Las carpetas `.venv/` y `node_modules/` se excluyen del snapshot: recrea el entorno con `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements-dev.txt` (Windows: `py -3.11 -m venv .venv` y `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`) y `npm ci` desde `Web-Desktop/`. La suite local/loopback no sustituye Android físico, navegador real, Windows EXE ni redes/dispositivos reales.
+En esta revisión solo pudieron ejecutarse las comprobaciones de herramientas Python indicadas en [docs/VERIFICACION.md](docs/VERIFICACION.md). La suite local no sustituye Android físico, emulador ni dispositivos reales.

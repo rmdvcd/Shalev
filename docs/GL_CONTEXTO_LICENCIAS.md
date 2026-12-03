@@ -152,7 +152,7 @@ Precios en CUP (Shalev y resto de apps con secundarias): `MENSUAL` 6 000 + 1 000
 
 ## `.glreg`
 
-Backup **del emisor**, no del cliente. Magia `GLRG`, AES-GCM AAD `glreg-v1`, firma Keystore local. **No** es API para apps licenciadas. Detalle: `docs/GLREG.md`.
+Backup **del emisor**, no del cliente. Magia `GLRG`, AES-GCM AAD `glreg-v1`, firma Keystore local. **No** es API para apps licenciadas. Detalle: `GLREG.md` en el repositorio del emisor.
 
 ## Dispositivo emisor (no aplica al cliente)
 
@@ -177,8 +177,8 @@ Registro en SQLCipher con la passphrase envuelta por AES del Keystore; `.glreg` 
 | `security/HybridBox.kt` | Seal/open |
 | `security/ClientRequestHelper.kt` | Ejemplo de armado de solicitud (no se llama en runtime de GL) |
 | `security/CryptoGatewayImpl.kt` | AAD reales |
-| `docs/GLREG.md` | Solo emisor |
-| `docs/DESIGN_SYSTEM.md` | UI; no afecta contrato |
+| `GLREG.md` (repositorio del emisor) | Solo emisor |
+| `DESIGN_SYSTEM.md` | UI; no afecta contrato |
 | `GUIA_IA_TESTS_USB.md` | Cómo correr tests en USB |
 
 ## Incompatibilidades deliberadas

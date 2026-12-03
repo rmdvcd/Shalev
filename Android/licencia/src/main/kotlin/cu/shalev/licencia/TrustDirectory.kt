@@ -8,7 +8,7 @@ import java.security.MessageDigest
 import java.time.Instant
 
 /**
- * Directorio de confianza v1 (Anexo A de IMPLEMENTACION_SHALEV.md).
+ * Directorio de confianza v1 (Anexo A de docs/GL_ESPECIFICACION.md).
  * Autenticado mediante claves raíz fijadas en el build (`RAIZ_A_SPKI`, `RAIZ_B_SPKI`).
  * Permite actualizar claves de firma, ECDH y canje sin recompilar la app.
  */

@@ -37,3 +37,19 @@ app_usb_check/
 # Lote temporal de fotos del seed (se regenera con verificar_fotos_seed.py desde seed_fotos/)
 tools/seed_demo/fotos_seed/
 
+
+# Manual de usuario generado (la fuente es MANUAL_USUARIO.md; se regenera con tools/manual/generar_pdf.py)
+MANUAL_USUARIO.pdf
+
+# Medios de promoción generados (se regeneran con tools/; solo se versionan las capturas)
+promocion/video_manual/
+promocion/video_promo_90/
+promocion/reel_manual_10min/
+promocion/audio/
+promocion/*.png
+promocion/campana_social/escenas_reel/
+promocion/campana_social/*.png
+promocion/campana_social/*.jpg
+promocion/campana_social/*.mp4
+promocion/campana_social/*.srt
+promocion/campana_social/*.json

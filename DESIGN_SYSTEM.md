@@ -302,7 +302,7 @@ ShalevCard(title = "Existencias") {
 
 ## Plan UI/UX/IX 2026-11 (Shalev)
 
-Reglas y decisiones que salen de `docs/PLAN_MEJORAS_UI_UX_IX.md`:
+Reglas y decisiones que salen de `UI_UX_IX.md`:
 
 - **Previews (SK-2):** las `@Preview` son **privadas** y viven **solo en `:designsystem`**, en pareja Light/Dark, para feedback rápido en el IDE (botones, cards, indicadores). En `:app` no se escriben previews: la regresión visual la cubre **Roborazzi** (`CAPTURAS.md`), que sigue siendo la fuente de verdad de píxeles. Esto evita mantener dos expectativas visuales que puedan divergir.
 - **Recomposición (SK-3):** `IndicadorDesplazamiento` ya lee sus banderas (`canScrollBackward`/`canScrollForward`) como **lambdas diferidas dentro de `drawWithContent`**, es decir, en la fase de dibujo: el cambio de visibilidad de los degradados no provoca recomposición, solo redibujado. Medición previa (2026-11): no hay `derivedStateOf` porque la lectura ya está fuera de la composición; si una lista futura muestra recomposiciones por scroll en las métricas del compilador, se aplicará `derivedStateOf` en ese punto concreto (criterio: medir primero, no optimizar a ciegas).

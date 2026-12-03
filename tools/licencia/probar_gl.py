@@ -3,7 +3,7 @@
 Prueba del flujo de licencias SPVI → GL → SPVI, formato 0.23.0 (Prompt 64).
 
 Reproduce en Python, byte a byte, lo que hacen `SolicitudCifrada`, `LicenciaCorta`, `MensajesLicencia` y
-`LicenseManager` del módulo :licencia, y lo que debe hacer GL según `docs/GL_PROMPT_0.23.md`:
+`LicenseManager` del módulo :licencia, y lo que debe hacer GL según `docs/GL_ESPECIFICACION.md`:
 
   Solicitud (SPVI → GL): texto introductorio con los datos del solicitante + renglón en blanco + `SPVIR1:…`
       (solicitud cifrada compacta). Solo texto (0.23.1), por WhatsApp o SMS.
@@ -24,7 +24,7 @@ Uso (requiere `pip install cryptography`):
   python3 probar_gl.py autoprueba
       → ida y vuelta completa con un «GL simulado» (claves efímeras), para comprobar este script.
   python3 probar_gl.py vector
-      → vector de referencia para GL (clave de firma de PRUEBA fija; se copia en GL_PROMPT_0.23.md y LicenciaCortaTest).
+      → vector de referencia para GL (clave de firma de PRUEBA fija; se copia en la especificación y en LicenciaCortaTest).
 """
 
 import argparse, base64, hashlib, json, os, re, struct, sys, uuid

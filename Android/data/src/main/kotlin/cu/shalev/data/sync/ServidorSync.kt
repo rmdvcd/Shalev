@@ -100,7 +100,7 @@ class ServidorSync @Inject constructor(
             .stateIn(scope, SharingStarted.Eagerly, EstadoPrincipal())
 
     private val sesiones = ConcurrentHashMap<Long, Sesion>()
-    /** Auditoría 2026-10-14 (S-04): tope de conexiones simultáneas (el escritorio ya limita; Android no). */
+    /** Auditoría 2026-10-14 (S-04): tope de conexiones simultáneas. */
     private val cupoConexiones = Semaphore(MAX_CONEXIONES)
     private val vinculando = Mutex()
     private val avisos = Channel<Unit>(Channel.CONFLATED)
@@ -305,7 +305,7 @@ class ServidorSync @Inject constructor(
         try {
             // Auditoría 2026-10-14 (S-03): la sesión NO se registra (ni desplaza a la legítima, ni anota el
             // `deviceId`) hasta recibir el PRIMER mensaje cifrado: hasta ahí, el saludo solo prueba conocer
-            // identificadores, no poseer la clave del empleado. El escritorio ya lo hacía así.
+            // identificadores, no poseer la clave del empleado.
             var pendiente: Mensaje? = withContext(Dispatchers.IO) {
                 canal.recibir { hecho, total -> progreso(e.id, FaseSync.RECIBIENDO, hecho, total) }
             }
@@ -408,7 +408,7 @@ class ServidorSync @Inject constructor(
         val base = LicenciaPrincipal.de(estado, clock.now())
         val device = e.device?.trim().orEmpty()
         if (device.isEmpty()) return base.aDto()
-        // Ranura = puesto del empleado entre los activos, en el orden de vinculación (1..N), como en la app de escritorio.
+        // Ranura = puesto del empleado entre los activos, en el orden de vinculación (1..N).
         val ranura = db.syncDao().empleadosActivosIds().indexOf(e.id) + 1
         if (ranura <= 0) return base.aDto()
         val permiso = licencia.emitirSubToken(device, ranura) ?: return base.aDto()

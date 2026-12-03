@@ -5,7 +5,7 @@ import cu.shalev.licencia.crypto.EcP256
 /**
  * Anclas de confianza de GL fijadas en el build y puente hacia el Directorio de Confianza v1.
  *
- * En la arquitectura v1 (IMPLEMENTACION_SHALEV.md):
+ * En la arquitectura v1 (docs/GL_ESPECIFICACION.md):
  *  - [TrustDirectory] gestiona las claves dinámicas (ECDH, firmas y canje) autenticadas por las raíces del build.
  *  - [LicenseTrust] actúa como envoltorio compatible: si existe un directorio efectivo cargado,
  *    consulta sus claves; de lo contrario, recurre a las claves ancladas del build.

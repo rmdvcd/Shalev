@@ -2,7 +2,7 @@
 
 Ejecutado el 2026-11-10 sobre la build debug `versionCode 54` (paquete `cu.shalev.app.debug`), en un Redmi Note 12 con Android 15. El dispositivo se identifica solo por su modelo; el identificador físico se omite. Instrumentos: adb, la jerarquía de accesibilidad de la UI y capturas de pantalla.
 
-> **Informe histórico, no certifica la rama actual.** Se tomó antes de las correcciones del 2026-11-11. Para repetir AND-1 y AND-2 en un teléfono o emulador de pruebas usa [PRUEBAS_IA_SHALEV_DSHALEV.md](PRUEBAS_IA_SHALEV_DSHALEV.md), casos S-12 y S-13 con los comandos de la sección 3. No uses una instalación con datos personales ni guardes el perfil de prueba.
+> **Informe histórico, no certifica la rama actual.** Se tomó antes de las correcciones del 2026-11-11. Para repetir AND-1 y AND-2 en un teléfono o emulador de pruebas sigue [Pruebas.md](Pruebas.md) y [PRUEBAS_DISPOSITIVO.md](PRUEBAS_DISPOSITIVO.md). No uses una instalación con datos personales ni guardes el perfil de prueba.
 
 Cada ventana se revisó con tema claro y oscuro, en vertical y horizontal, a resolución completa y reducida. También se comprobó la jerarquía tipográfica y se intentaron entradas inválidas en los formularios.
 

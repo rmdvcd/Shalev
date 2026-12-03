@@ -2,17 +2,17 @@
 
 App Android nativa para pequeños negocios: vender en turnos, controlar inventario e insumos, cobrar por transferencia, ver estadísticas y exportar registros. Funciona **sin conexión** y guarda todos los datos **cifrados en el teléfono**. El uso se controla con licencias offline emitidas por la app GL del desarrollador (contrato v1).
 
-**Contraparte iOS:** [IShalev](iOS/README.md) es un proyecto SwiftUI nativo e independiente dentro de este repositorio. Incluye onboarding, licencia GL, perfiles locales de empleados, venta, caja, inventario, servicios, corrección de ventas, exportación y soporte. **Contraparte de escritorio:** [DShalev](Web-Desktop/README.md) es una app web Python con POS de carrito y búsqueda incremental, servicios/insumos decimales, recetas, clientes, turnos/caja, reportes y exportaciones CSV/XLSX, respaldo cifrado y una implementación SPVI ampliada (acciones, aprobaciones, fotos/APK por bloques). En el POS web las cantidades se operan en milésimas enteras y quedan registradas en un libro de movimientos; las ventas nuevas se atribuyen al usuario, deduplican reintentos y admiten anulación administrativa con motivo. Los retiros de artículos dejan una constancia auditable sin borrar las ventas. Incluye estadísticas, fichas de costo básicas, conversor manual de moneda y selector de tema; incluye una primera separación de locales por arranque; la gestión visual de locales y la activación comercial GL siguen pendientes. Sus pruebas automatizadas son locales/loopback; no equivalen a dispositivos reales. Relay no integrado, licencia GL/sub-token comercial y Windows EXE aún no verificado; ver límites en [docs/DSHALEV_DISENO.md](docs/DSHALEV_DISENO.md) y [docs/VERIFICACION.md](docs/VERIFICACION.md).
+## Estructura del repositorio
 
-## Estructura de las aplicaciones
-
-| Carpeta | Aplicación |
+| Carpeta | Contenido |
 |---|---|
-| [`Android/`](Android/README.md) | Shalev Android nativa; aquí están la raíz Gradle, sus módulos y los recursos de Google Play. |
-| [`Web-Desktop/`](Web-Desktop/README.md) | DShalev para escritorio/web, con su código Python y pruebas. |
-| [`iOS/`](iOS/README.md) | IShalev nativa en SwiftUI/Xcode; también contiene sus capturas de referencia. |
+| [`Android/`](Android/README.md) | App nativa: raíz Gradle, módulos, pruebas y recursos de Google Play |
+| [`docs/`](docs/HISTORIAL_DESARROLLO.md) | Historial, especificación GL, verificación y auditorías |
+| [`tools/`](tools/seed_demo/CREDITOS.md) | Licencias, verificación, manual, sembrador y generadores de promoción |
+| [`relay/`](relay/README.md) | Relé opcional Cloudflare entre redes distintas (desactivado por defecto) |
+| [`promocion/`](promocion/README.md) | Capturas y textos de promoción; los medios se regeneran y no se versionan |
 
-Cada app tiene sus propios archivos de proyecto y compilación. La documentación general, `tools/`, `relay/` y el marketing compartido permanecen en la raíz. Para compilar Android, abre `Android/`; el `./gradlew` de la raíz se conserva como acceso de conveniencia al wrapper de esa carpeta.
+Para compilar Android, abre `Android/`; el `./gradlew` de la raíz es un acceso de conveniencia al wrapper de esa carpeta.
 
 En las ventas móviles, la acción de agregar artículos permanece en la barra inferior cuando el carrito tiene líneas, y se solicita confirmación antes de descartar la venta.
 
@@ -25,10 +25,10 @@ En las ventas móviles, la acción de agregar artículos permanece en la barra i
 | Contrato de licencias | GL v1 (`ECIES-P256-AES256GCM-v1`), Directorio de Confianza v1 (`directorio.json`) y Canje GL v1 |
 | Permisos | Solo `CAMERA`, `INTERNET` y `POST_NOTIFICATIONS` (aviso «Turno abierto», Android 13+), más `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` y `CHANGE_NETWORK_STATE` (servicio de la app principal con secundarias, 0.19.2), `REQUEST_INSTALL_PACKAGES` / `REQUEST_DELETE_PACKAGES` (actualizaciones y licencia transferida, 0.25.0) y `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE` (hasta Android 12) / `WRITE_EXTERNAL_STORAGE` (hasta Android 9) para el registro de la prueba (0.26.0), y `USE_BIOMETRIC` / `USE_FINGERPRINT` (acceso con clave opcional, 0.27.0; permisos normales que añade `androidx.biometric`). La captura SMS opcional requiere habilitar manualmente el Acceso especial a notificaciones; no solicita `READ_SMS`. |
 
-**Directorio de confianza y canje GL v1 (Android, iOS, DShalev):**
+**Directorio de confianza y canje GL v1 (Android):**
 
-- Las tres plataformas integran el **Directorio de Confianza v1** (`directorio.json`), autenticado criptográficamente por claves raíz P-256 (A y B) con regla estricta de anti-retroceso (`seq`). Sustituye el anclaje manual estático de claves públicas para soportar rotaciones del emisor sin recompilar las aplicaciones.
-- Se implementa el **cliente de canje directo** contra el protocolo GL v1 con transcripciones canónicas big-endian autenticadas en Android, iOS y DShalev, conviviendo con el formato `SPVI2:` legado.
+- Android integra el **Directorio de Confianza v1** (`directorio.json`), autenticado criptográficamente por claves raíz P-256 (A y B) con regla estricta de anti-retroceso (`seq`). Sustituye el anclaje manual estático de claves públicas para soportar rotaciones del emisor sin recompilar las aplicaciones.
+- Se implementa el **cliente de canje directo** contra el protocolo GL v1 con transcripciones canónicas big-endian autenticadas en Android, conviviendo con el formato `SPVI2:` legado.
 - Manejo de **desincronización de reloj** (`CLOCK_SKEW` / S4) permitiendo recuperar el estado `ClockTampered` cuando el reloj del equipo se ajusta con el servidor, y regla de **renovación dominada** (`Absorbed` / S3) que preserva la licencia de mayor cobertura cuando una nueva no extiende el vencimiento.
 - En apps secundarias, los sub-tokens comprueban activamente el estado de revocación y claves comprometidas en el directorio de confianza (S2).
 
@@ -36,31 +36,29 @@ En las ventas móviles, la acción de agregar artículos permanece en la barra i
 
 - Una app **Principal** puede convertirse en **Secundaria** desde Apps vinculadas si ya registró la exportación de un respaldo. Solo el primer vínculo elegido como Secundaria durante la configuración inicial puede omitir ese respaldo, y únicamente si todavía no hay apps de empleados vinculadas. Tras vincular, los datos locales de esa app se reemplazan; conserva una copia `.shalev` aparte si quiere recuperarlos.
 - Una **Secundaria** puede volver a ser Principal con una base nueva, o solicitar al dueño permiso para copiar la base completa de su Principal vinculada. La Principal aprueba o rechaza la solicitud; antes de importar se sincronizan las operaciones pendientes y se pide confirmación destructiva. La autorización es de un solo uso; la copia viaja por el canal de sesión autenticado y cifrado, y se verifica su tamaño y SHA-256.
-- La copia remota no transfiere licencias, claves de acceso ni códigos QR. El teléfono que importa pasa a ser una Principal independiente; la app Principal original no cambia de rol. La importación y la conversión solo están integradas en esta rama: builds/tests móviles y la prueba real Android↔iOS siguen pendientes por falta de toolchain local.
+- La copia remota no transfiere licencias, claves de acceso ni códigos QR. El teléfono que importa pasa a ser una Principal independiente; la app Principal original no cambia de rol. La importación y la conversión solo están integradas en esta rama: las builds, los tests móviles y la prueba real entre dos dispositivos siguen pendientes por falta de toolchain local.
 
 **Documentación**
 
 | Documento | Contenido |
 |---|---|
 | [Android/README.md](Android/README.md) | Raíz Gradle, módulos y comandos de compilación de Android |
-| [iOS/README.md](iOS/README.md) | Proyecto iOS nativo SwiftUI, alcance, compilación y pruebas online |
-| [Web-Desktop/README.md](Web-Desktop/README.md) · [docs/DSHALEV_DISENO.md](docs/DSHALEV_DISENO.md) | App web-escritorio Python, ejecutable portable y alcance de la integración móvil |
 | [SECURITY.md](SECURITY.md) | Gestión de claves, cifrado, modelo de amenazas y buenas prácticas |
 | [LICENSE_CLIENT.md](LICENSE_CLIENT.md) | Cómo aplica Shalev el contrato de licencias GL v1 |
-| [FORMATOS.md](FORMATOS.md) | Formato del respaldo `.shalev`, exportaciones PDF/Excel/imágenes y CSV del libro de inventario DShalev |
+| [FORMATOS.md](FORMATOS.md) | Formato del respaldo `.shalev` y exportaciones PDF/Excel/imagen |
 | [UI_UX_IX.md](UI_UX_IX.md) | Design system, decisiones de interfaz, antes/después y pendientes |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | Referencia de tokens y componentes del módulo `:designsystem` |
 | [MANUAL_USUARIO.md](MANUAL_USUARIO.md) | Manual breve para el usuario final, sin tecnicismos |
 | [RELEASE.md](RELEASE.md) | Keystore, firma, `bundleRelease`/`assembleRelease`, verificación del APK y prueba de humo |
 | [PRUEBAS_DISPOSITIVO.md](PRUEBAS_DISPOSITIVO.md) | Pruebas en teléfono por USB: adb, tests instrumentados, pruebas manuales guiadas, checklist y solución de problemas |
-| [Pruebas.md](Pruebas.md) · [docs/VERIFICACION.md](docs/VERIFICACION.md) | Orden de pruebas y estado verificado de las tres aplicaciones |
+| [Pruebas.md](Pruebas.md) · [docs/VERIFICACION.md](docs/VERIFICACION.md) | Orden de pruebas y estado verificado de la aplicación |
 | [docs/HISTORIAL_DESARROLLO.md](docs/HISTORIAL_DESARROLLO.md) | Qué se hizo en cada fase (Prompts 1–19) y las suposiciones de cada momento |
 
 Los documentos de trabajo que estaban fuera del proyecto (`DECISIONES_LICENCIA_Shalev.md`, `PRUEBA_COMPATIBILIDAD_GL.md`, `ARQUITECTURA_Shalev.md`, planes y auditorías de los Prompts 17 y 18, entregas `ENTREGA_*`) se retiraron en la 0.18.0. Lo vigente está en `LICENSE_CLIENT.md` (contrato GL y decisiones de licencia), `SECURITY.md`, `docs/HISTORIAL_DESARROLLO.md` y el propio código.
 
 ## Auditoría Android — 13 de noviembre de 2026
 
-Se corrigieron integridad de importes y cobros, separación de locales, permisos de comandos, recuperación de sincronización, respaldo/fotos y fichas de costo. El diagnóstico y su matriz están en [docs/AUDITORIA_SHALEV_2026-11.md](docs/AUDITORIA_SHALEV_2026-11.md). Esta revisión **no modifica DShalev ni IShalev**.
+Se corrigieron integridad de importes y cobros, separación de locales, permisos de comandos, recuperación de sincronización, respaldo/fotos y fichas de costo. El diagnóstico y su matriz están en [docs/AUDITORIA_SHALEV_2026-11.md](docs/AUDITORIA_SHALEV_2026-11.md).
 
 - **Dinero/cobro:** edición y Excel conservan centavos y signos. El cobro revalida la cotización y las recetas dentro del commit; si cambiaron, obliga a revisarlas. Modificar una venta vuelve a verificar antes de anularla y preserva los precios/costos originales de las líneas anteriores. Rechaza referencias repetidas en ventas locales válidas; las ventas offline reales no se descartan: quedan marcadas para revisar el cobro. Un SMS reconocido no confirma el ingreso bancario.
 - **Locales/permisos:** identidad estable, renombrado sin reasignar historial, catálogo y acciones del local asignado al empleado. Cambiar el selector de la principal no cambia el local del empleado. No se puede cambiar de local con turnos abiertos, incluidos los remotos. Editar existencias no concede cambiar precios dentro de un comando de guardado.
@@ -96,7 +94,7 @@ La Release pública es **v1.0** (`versionCode 53`, 22/10/2026). El código Andro
 
 ### Qué no hace
 
-- No tiene cuentas ni almacena la base de datos en la nube. La sincronización directa funciona en la misma red local; entre datos móviles depende de que las operadoras permitan conexiones entrantes, algo que CGNAT o sus filtros pueden impedir. Solo una build Android con el endpoint HTTPS aprobado puede usar el relé opcional (no activado por defecto): retransmite tramas cifradas, no almacena el negocio y expone al proveedor metadatos de conexión (IP, horario y volumen). iOS usa conexión directa y no este relé. Sin Firebase, analítica, telemetría ni anuncios.
+- No tiene cuentas ni almacena la base de datos en la nube. La sincronización directa funciona en la misma red local; entre datos móviles depende de que las operadoras permitan conexiones entrantes, algo que CGNAT o sus filtros pueden impedir. Solo una build Android con el endpoint HTTPS aprobado puede usar el relé opcional (no activado por defecto): retransmite tramas cifradas, no almacena el negocio y expone al proveedor metadatos de conexión (IP, horario y volumen). Sin Firebase, analítica, telemetría ni anuncios.
 - No pide `READ_SMS` ni consulta el buzón. El SMS se puede pegar o compartir; también hay captura opcional de notificaciones nuevas mientras una venta por transferencia espera el pago (requiere habilitar manualmente el Acceso especial a notificaciones y solo usa el número e importe reconocidos, no guarda el texto completo).
 - No usa el almacenamiento compartido para tus datos: guardar y abrir archivos pasa por el selector del sistema. La única excepción (0.26.0) es el registro cifrado de la prueba en Imágenes/Shalev y Download/Documents.
 - No tiene usuarios ni contraseñas propias. Desde la 0.27.0 hay un **acceso con clave opcional** que usa la huella o el PIN/patrón **del teléfono** (Shalev no guarda ninguna clave).
@@ -216,10 +214,10 @@ Las filas de Inventario resaltan las alertas de existencias y los bordes del con
 
 | Función | Resumen |
 |---|---|
-| **Escaneo OCR e importación documental** | La función se había incorporado a **Nueva venta** (Android e iOS) con reconocimiento local y lectura de PDF/Excel/Word. El 2026-10-31 se retiró por completo del APK Android, incluida Venta; el alta de artículos, servicios y líneas de venta se hace manualmente. La contraparte iOS conserva su flujo propio |
+| **Escaneo OCR e importación documental** | La función se había incorporado a **Nueva venta** con reconocimiento local y lectura de PDF/Excel/Word. El 2026-10-31 se retiró por completo del APK Android, incluida Venta; el alta de artículos, servicios y líneas de venta se hace manualmente |
 | **Interfaz de acciones (2026-10-31, estado de esa fecha)** | Acciones con iconos y descripciones accesibles; Confirmar/Eliminar/Omitir/Cancelar conservan texto en diálogos y ventanas. Inicio tiene Ajustes arriba a la derecha y los accesos de Vender/Caja entre el banner de licencia y las alertas; las filas limitan su contenido a 3 líneas. Skeleton nativo inspirado en Boneyard. La política de acciones en ventanas se amplió el 2026-11-13 (ver abajo). |
-| **Ampliar apps secundarias (`amplia`)** | En **Ajustes → Licencia** (Android e iOS) y en GL ([parche listo para `rmdvcd/GL`](docs/gl-ampliar-secundarias.patch)): permite añadir secundarias hasta un total de 10 sobre la licencia vigente sin alterar su vencimiento (`venceEn` o `PERPETUA`), pagando solo las nuevas secundarias a tarifa fija (`1 000 / 5 000 / 9 000 / 17 000 CUP`) |
-| **Blindaje de entradas y capacidades** | Cálculo de topes compartidos entre recetas (`Elaborado`, `Servicio` e `Insumo` vendible) en venta nueva y al modificar ventas, tope de salidas de caja según efectivo disponible y filtros de entrada sincronizados en Android e iOS |
+| **Ampliar apps secundarias (`amplia`)** | En **Ajustes → Licencia**: permite añadir secundarias hasta un total de 10 sobre la licencia vigente sin alterar su vencimiento (`venceEn` o `PERPETUA`), pagando solo las nuevas secundarias a tarifa fija (`1 000 / 5 000 / 9 000 / 17 000 CUP`) |
+| **Blindaje de entradas y capacidades** | Cálculo de topes compartidos entre recetas (`Elaborado`, `Servicio` e `Insumo` vendible) en venta nueva y al modificar ventas, tope de salidas de caja según efectivo disponible y filtros de entrada sincronizados entre dispositivos |
 | **Miniaturas de 13 billetes CUP y selectores numéricos** | El conteo de efectivo presenta las denominaciones de mayor a menor y muestra las miniaturas oficiales del BCC para `1, 3, 5, 10, 20, 50, 100, 200, 500, 1 000, 2 000, 5 000 y 20 000 CUP` en lugar de etiquetas de texto. Cantidades, niveles, empleados y secundarias se ajustan con flechas de icono `Disminuir`/`Aumentar` y descripciones accesibles |
 
 ## Novedades de la 0.27.1 (correcciones, [historial](docs/HISTORIAL_DESARROLLO.md))
@@ -292,7 +290,7 @@ Con esto desaparecen las desviaciones de la 0.25.0 sobre Modificar, el conteo no
 
 **Estado histórico de 0.25.0 (varias limitaciones cambiaron después):** instalación con `PackageInstaller` (sin FileProvider ni configuración de red propia; OkHttp solo HTTPS); Modificar no cambia el método de pago ni añade artículos (para eso, anular y vender de nuevo); el diálogo de conteo de un cierre pedido por la principal no se puede descartar; la tarjeta de actualización solo aparece en Inicio y Ajustes y nunca interrumpe una venta; la descarga no sigue en segundo plano; el campo de recuperación solo aparece sin licencia instalada; el arqueo se ve en la pestaña Caja (no hay PDF/Excel del turno) y el Excel de ventas añade la columna Estado; una venta de servicios anulada llega a la secundaria en su siguiente sincronización. Protocolo de sincronización: sigue en v1 con campos opcionales (las secundarias 0.24 siguen funcionando).
 
-Para GL: recuperación automática, lista de revocadas (`tools/licencia/probar_gl.py revocadas …`, dependencias Python en `tools/requirements.txt`) y ampliación de apps secundarias (`amplia`, parche en [docs/gl-ampliar-secundarias.patch](docs/gl-ampliar-secundarias.patch)).
+Para GL: recuperación automática, lista de revocadas (`tools/licencia/probar_gl.py revocadas …`, dependencias Python en `tools/requirements.txt`) y ampliación de apps secundarias (`amplia`).
 
 ## Apps principal y secundarias
 
@@ -304,7 +302,7 @@ El esquema de trabajo de esta rama es Room **v21**, cifrado con SQLCipher. La mi
 
 ## Manual de uso
 
-El manual para el usuario final, sin tecnicismos, está en [MANUAL_USUARIO.md](MANUAL_USUARIO.md). La app incluye un resumen del PDF organizado por pantalla en **Ajustes → Manual de usuario** y ayuda contextual en las secciones principales. Resumen del flujo diario:
+El manual para el usuario final, sin tecnicismos, está en [MANUAL_USUARIO.md](MANUAL_USUARIO.md). La app incluye un resumen del manual organizado por pantalla en **Ajustes → Manual de usuario** y ayuda contextual en las secciones principales. Resumen del flujo diario:
 
 1. **Primera vez:** el asistente (Bienvenida → Tus datos → Avisos de inventario → Periodo de prueba). Todo se puede omitir y completar después en **Ajustes → Completar configuración**.
 2. **Cargar productos:** Inventario → botón **+** → formulario (con el filtro *Insumos* puesto, **+** abre directamente su formulario). Las recetas se escriben en el formulario del Elaborado.
@@ -352,5 +350,5 @@ ni puertos que configurar en los teléfonos. Vinculación y sincronización reut
 existente. El relé retransmite tramas cifradas, no almacena la base de negocio y expone al
 proveedor metadatos de conexión (IP, horario y volumen). **Sin URL configurada, la app sigue
 funcionando únicamente por conexión directa.** La principal debe estar disponible; esto no es
-una base de datos en la nube. iOS usa conexión directa y no este relé. Alcance, cuotas, privacidad
+una base de datos en la nube. Alcance, cuotas, privacidad
 y despliegue en [relay/README.md](relay/README.md).

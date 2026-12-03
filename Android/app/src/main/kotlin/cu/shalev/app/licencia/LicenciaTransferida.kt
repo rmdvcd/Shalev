@@ -22,7 +22,7 @@ object TextosTransferida {
 }
 
 /**
- * 0.25.0 (§3.4): pantalla final del teléfono ANTIGUO tras una recuperación automática de la licencia. Android no permite
+ * 0.25.0: pantalla final del teléfono ANTIGUO tras una recuperación automática de la licencia. Android no permite
  * desinstalar en silencio: el botón abre el diálogo del sistema y el usuario confirma.
  */
 @Composable

@@ -46,16 +46,16 @@ class RedeemContractTest {
     }
 
     @Test
-    fun transcriptFirmadoCanjeCoincideConVectorOficial() {
+    fun transcriptCanonicoCoincideConVectorFijado() {
         val bytes = RedeemContract.bytesPruebaCanje(
-            appId = "DSHALEV",
+            appId = "SHALEV-ANDROID",
             code = "4K7N9X2MB8PQ3T5V",
             deviceKeyB64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsg/+aDd+3cH8ZhZK5n77JMi/+seJn1aVw+l7XmJsOAbQRsvlmYx5suxdvhkhIbte6N8pFn196CH/jv0I9ipxog==",
             requestId = "11111111-1111-4111-8111-111111111111",
             requestedAt = "2026-11-10T12:00:00.000Z",
             nonceB64 = "AAECAwQFBgcICQoLDA0ODw==",
         )
-        val esperadoB64 = "AAAAEkdMLVJFREVFTS1SRVFVRVNUMQAAAAExAAAAB0RTSEFMRVYAAAAQNEs3TjlYMk1COFBRM1Q1VgAAAHxNRmt3RXdZSEtvWkl6ajBDQVFZSUtvWkl6ajBEQVFjRFFnQUVzZy8rYURkKzNjSDhaaFpLNW43N0pNaS8rc2VKbjFhVncrbDdYbUpzT0FiUVJzdmxtWXg1c3V4ZHZoa2hJYnRlNk44cEZuMTk2Q0gvanYwSTlpcHhvZz09AAAAJDExMTExMTExLTExMTEtNDExMS04MTExLTExMTExMTExMTExMQAAABgyMDI2LTExLTEwVDEyOjAwOjAwLjAwMFoAAAAYQUFFQ0F3UUZCZ2NJQ1FvTERBME9Edz09"
+        val esperadoB64 = "AAAAEkdMLVJFREVFTS1SRVFVRVNUMQAAAAExAAAADlNIQUxFVi1BTkRST0lEAAAAEDRLN045WDJNQjhQUTNUNVYAAAB8TUZrd0V3WUhLb1pJemowQ0FRWUlLb1pJemowREFRY0RRZ0FFc2cvK2FEZCszY0g4WmhaSzVuNzdKTWkvK3NlSm4xYVZ3K2w3WG1Kc09BYlFSc3ZsbVl4NXN1eGR2aGtoSWJ0ZTZOOHBGbjE5NkNIL2p2MEk5aXB4b2c9PQAAACQxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEAAAAYMjAyNi0xMS0xMFQxMjowMDowMC4wMDBaAAAAGEFBRUNBd1FGQmdjSUNRb0xEQTBPRHc9PQ=="
         assertArrayEquals(B64.dec(esperadoB64), bytes)
     }
 
