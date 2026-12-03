@@ -219,8 +219,8 @@ class LicenciaCortaTest {
     // ---------- Vector de referencia (el mismo de docs/GL_ESPECIFICACION.md) ----------
 
     /**
-     * Escrito con `tools/licencia/probar_gl.py vector` (Python, otra implementación) con una clave de firma de PRUEBA y
-     * el dispositivo de prueba de [GoldenVectorTest]. Si Shalev y la especificación divergen, falla aquí.
+     * Vector de interoperabilidad escrito con una clave de firma de PRUEBA y el dispositivo de prueba de
+     * [GoldenVectorTest]. Si Shalev y la especificación divergen, falla aquí.
      */
     @Test fun vectorDeReferenciaEscritoEnPython() = runBlocking {
         val dispositivo = object : DeviceKey {

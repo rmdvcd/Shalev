@@ -4,52 +4,34 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+Thumbs.db
 captures/
-# P19 — firma de release: NUNCA al repositorio
+
+# Artefactos de compilación
+*.apk
+*.aab
+
+# Firma de release: nunca al repositorio
 keystore.properties
 *.jks
 *.keystore
 
-# PDF histórico generado de maquetas/exportaciones: conservar fuera de git
-Shalev_*_capturas_y_exportaciones.pdf
-
-# Entornos y cachés locales para las herramientas Python y multimedia
+# Entornos y cachés locales
 __pycache__/
 .venv/
 .cache/
-
-# Caché local de Kotlin
 .kotlin/
 
 # Material sensible generado localmente
 *.pem
 *.key
 
-# Sesiones de navegador de depuración (logs/capturas locales, no código): auditoría 2026-10-14 (D-06)
+# Sesiones y registros locales de depuración
 .playwright-mcp/
-
-# Registros locales de compilación o depuración USB
 build_*.log
 *.log
 app_usb_check/
 .superpowers/
 
-# Lote temporal de fotos del seed (se regenera con verificar_fotos_seed.py desde seed_fotos/)
-tools/seed_demo/fotos_seed/
-
-
-# Manual de usuario generado (la fuente es MANUAL_USUARIO.md; se regenera con tools/manual/generar_pdf.py)
-MANUAL_USUARIO.pdf
-
-# Medios de promoción generados (se regeneran con tools/; solo se versionan las capturas)
-promocion/video_manual/
-promocion/video_promo_90/
-promocion/reel_manual_10min/
-promocion/audio/
-promocion/*.png
-promocion/campana_social/escenas_reel/
-promocion/campana_social/*.png
-promocion/campana_social/*.jpg
-promocion/campana_social/*.mp4
-promocion/campana_social/*.srt
-promocion/campana_social/*.json
+# Capturas Roborazzi generadas localmente
+Android/app/capturas/

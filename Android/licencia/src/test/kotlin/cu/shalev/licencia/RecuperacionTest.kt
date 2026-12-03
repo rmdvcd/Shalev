@@ -82,7 +82,7 @@ class RecuperacionTest {
         assertFalse(manager.state().unlocked)
     }
 
-    /** Archivo generado por `tools/licencia/probar_gl.py revocadas firmar` (Python): compatibilidad GL ↔ Shalev. */
+    /** Vector de compatibilidad GL ↔ Shalev para la lista firmada de revocaciones. */
     @Test fun listaFirmadaPorElScriptDeGlSeAcepta() {
         val texto = "{\"datos\":\"{\\\"v\\\":1,\\\"emitidaEn\\\":1791000000,\\\"revocadas\\\":[\\\"22bc3546ab2eb0ec2a9b68fdf86d474c\\\"]}\",\"firma\":\"YycDDst6oToxfkLYm6IEuCExuhQNPlTDjGCe36NskeDxMx2cKiBQEv9V_yy7CU2HF-PGzHep2ERghSftDO5bKA\"}"
         val prueba = java.security.KeyFactory.getInstance("EC").generatePublic(

@@ -68,8 +68,6 @@ orientativo»**.
 
 ## Selección de miniatura por código de banco
 
-![Selección de miniaturas por código de banco](pago_miniaturas_prefijos.png)
-
 | Número | Dígitos 5–8 | Miniatura | Banco mostrado |
 |---|---|---|---|
 | `9205 1299 7087 6454` | `1299` | `bpa_miniatura.png` | Banco Popular de Ahorro |

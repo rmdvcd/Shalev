@@ -40,7 +40,7 @@ androidxTestCore = "1.6.1"
 androidxTestRunner = "1.6.2"
 androidxTestEspresso = "3.7.0"
 androidxTestExtJunit = "1.3.0"
-# P23 — capturas de pantalla en la JVM (solo tests; ver CAPTURAS.md)
+# P23 — capturas de pantalla en la JVM (solo tests)
 roborazzi = "1.38.0"
 robolectric = "4.14.1"
 # Android 15 (SDK 35) preinstrumentado que usa Robolectric 4.14.1; Gradle lo descarga y Robolectric corre sin red.

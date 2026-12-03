@@ -20,7 +20,6 @@ plugins {
  *       keyPassword=…
  *  2. Variables de entorno: Shalev_KEYSTORE, Shalev_KEYSTORE_PASSWORD, Shalev_KEY_ALIAS, Shalev_KEY_PASSWORD.
  * Si falta alguno, `assembleRelease`/`bundleRelease` producen artefactos SIN FIRMAR (no instalables) y se avisa.
- * Ver RELEASE.md.
  */
 val propsFirma = Properties().apply {
     // providers.fileContents: compatible con la configuration cache (el archivo queda registrado como entrada).
@@ -124,7 +123,7 @@ android {
         abortOnError = true
         checkDependencies = true
         warningsAsErrors = false
-        // El XML siempre se escribe: el CI lo publica en el resumen del fallo (tools/verificacion/resumen_fallos.sh).
+        // El XML siempre se escribe para poder diagnosticar los fallos.
         xmlReport = true
     }
 
@@ -192,7 +191,7 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
 
     // P23 — capturas de pantalla reales (Robolectric + Roborazzi) de los *Content, en claro y oscuro.
-    // Solo testImplementation: no entran en el APK. Ver CAPTURAS.md.
+    // Solo testImplementation: no entran en el APK.
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.ext.junit)

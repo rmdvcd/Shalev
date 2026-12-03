@@ -1,7 +1,7 @@
 # Especificación del contrato Shalev ⇄ GL (referencia oficial, 0.24.0+)
 
 Texto aportado por el usuario en el Prompt 70 y comprobado contra el código de Shalev y el vector dorado
-(`GoldenVectorTest.kt` y `tools/licencia/probar_gl.py`, reproducido byte a byte en Kotlin y Python).
+(`GoldenVectorTest.kt`, reproducido byte a byte en Kotlin y Python).
 Única corrección respecto al original: el punto 2a (fin del código `SPVI2:`), marcado con **[corregido]**.
 Las ampliaciones posteriores cubren recuperación (`recupera`), lista firmada de revocaciones (`revocadas.json`) y
 ampliación de apps secundarias (`amplia`).

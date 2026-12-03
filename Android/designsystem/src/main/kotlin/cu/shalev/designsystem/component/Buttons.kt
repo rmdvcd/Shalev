@@ -103,7 +103,7 @@ private fun Modifier.formaBoton(mostrarTexto: Boolean): Modifier =
  * y el texto visible es **una sola palabra** ([etiqueta]; si falta se usa [text], que entonces debe ser de una
  * palabra). [text] es además la descripción completa para TalkBack, así que puede ser más larga que [etiqueta].
  * Solo icono ([mostrarTexto] = false, también dentro de ventanas) se reserva a las excepciones: cantidad −/+,
- * adelante/atrás, filtro y exportar/compartir. `tools/verificacion/botones.py` lo comprueba en cada push.
+ * adelante/atrás, filtro y exportar/compartir.
  */
 
 /**
@@ -364,7 +364,7 @@ fun ShalevBarraAcciones(modifier: Modifier = Modifier, content: @Composable RowS
 
 // -----------------------------------------------------------------------------------------------------------
 // Plan UI/UX/IX 2026-11 (SK-2): previews PRIVADAS Light/Dark solo en este módulo (:designsystem), para feedback
-// rápido en el IDE. En :app no se escriben @Preview: la regresión visual la cubre Roborazzi (ver CAPTURAS.md),
+// rápido en el IDE. En :app no se escriben @Preview: la regresión visual la cubre Roborazzi,
 // que sigue siendo la fuente de verdad de píxeles.
 
 @Preview(name = "Botones — claro")

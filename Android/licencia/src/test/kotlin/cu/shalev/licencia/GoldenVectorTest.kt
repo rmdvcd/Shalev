@@ -44,7 +44,7 @@ class GoldenVectorTest {
 
     /** Pega aquí el mensaje de licencia emitido por GL para la solicitud impresa por printRequest. */
     // 0.22.0: licencia REAL emitida por GL el 2026-10-03 para printRequest (MENSUAL, 2 secundarias).
-    // Copia: tools/licencia/respuestas/licencia_gl_mensual_2.txt.
+    // Vector de interoperabilidad GL ↔ Shalev.
     private val GL_LICENSE_MESSAGE = """
 Licencia Shalev MENSUAL · 2 secundarias · 8 000 CUP
 ID: d53a020b-4062-4825-8219-024f997173f8

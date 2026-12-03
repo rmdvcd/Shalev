@@ -22,7 +22,7 @@ import cu.shalev.designsystem.component.rememberAvisos
  * Se usa `captureScreenRoboImage` (toda la pantalla), así los diálogos y hojas, que viven en su propia ventana,
  * también salen en la imagen.
  *
- * Ejecutar: `./gradlew :app:recordRoborazziDebug` (ver CAPTURAS.md). En `test`/`shalevTests` están excluidas.
+ * Ejecutar: `./gradlew :app:recordRoborazziDebug`. En `test`/`shalevTests` están excluidas.
  */
 object Captura {
     /** Carpeta relativa al módulo :app. */

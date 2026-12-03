@@ -461,7 +461,7 @@ fun Modifier.shalevContentWidth(): Modifier =
 
 // -----------------------------------------------------------------------------------------------------------
 // Plan UI/UX/IX 2026-11 (SK-2): previews PRIVADAS Light/Dark solo en :designsystem; Roborazzi sigue siendo la
-// fuente de verdad de la regresión visual (ver CAPTURAS.md).
+// fuente de verdad de la regresión visual.
 
 @Preview(name = "Cards — claro")
 @Composable

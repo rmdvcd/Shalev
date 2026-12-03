@@ -1,22 +1,12 @@
-# Shalev para Android
+# Proyecto Android
 
-Esta carpeta es la raíz del proyecto Android nativo. El proyecto Gradle, su wrapper y todos sus módulos están juntos aquí.
-
-## Módulos
-
-- `app/`: aplicación Android (Compose, pantallas y navegación).
-- `core/`, `domain/`, `data/`, `designsystem/` y `licencia/`: módulos de dominio, datos, interfaz y licencia.
-- `play_store/`: recursos y ficha de Google Play.
-- `pruebas/`: archivos de prueba del flujo de escaneo de inventario.
-
-## Compilar y probar
-
-Desde esta carpeta:
+Raíz del proyecto Gradle de Shalev. Requiere JDK 17 y Android SDK 35.
 
 ```bash
-./gradlew shalevTests
-./gradlew :app:assembleDebug
-./gradlew shalevCheck
+./gradlew :app:assembleDebug   # APK debug
+./gradlew shalevTests          # pruebas JVM
+./gradlew :app:lintDebug       # lint
+./gradlew shalevCheck          # verificación completa sin dispositivo
 ```
 
-También se puede invocar el wrapper de conveniencia `./gradlew` desde la raíz del repositorio. La documentación general está en `../README.md`; instrucciones de release y pruebas están en `../RELEASE.md`, `../Pruebas.md` y `../CAPTURAS.md`.
+El wrapper de conveniencia `../gradlew` permite ejecutar los mismos comandos desde la raíz del repositorio. La configuración de versiones está en `gradle/libs.versions.toml` y los módulos incluidos, en `settings.gradle.kts`.

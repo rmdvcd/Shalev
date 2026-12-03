@@ -119,7 +119,7 @@ tasks.register("shalevCheck") {
 /**
  * P19 — `./gradlew shalevRelease`: comprobaciones (shalevCheck) + AAB y APK de release minificados (R8) y firmados.
  * Salidas: app/build/outputs/bundle/release/app-release.aab y app/build/outputs/apk/release/app-release.apk.
- * Sin firma configurada salen como *-unsigned (ver RELEASE.md).
+ * Sin firma configurada salen como *-unsigned.
  */
 tasks.register("shalevRelease") {
     group = "build"

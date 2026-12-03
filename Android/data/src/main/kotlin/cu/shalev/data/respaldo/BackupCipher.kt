@@ -23,7 +23,7 @@ import javax.crypto.spec.SecretKeySpec
  *   | largo del cifrado (8) | SHA-256 del cifrado (32) | AES-256-GCM( gzip(json) ) + tag(16)
  * ```
  * - Indicador: 1 = con contraseña del usuario; 0 = sin contraseña (la clave sale de un secreto interno ofuscado de la
- *   app, con [ITERACIONES_SIN_CONTRASENA]). **Riesgo aceptado** (SECURITY.md): sin contraseña, cualquiera con Shalev
+ *   app, con [ITERACIONES_SIN_CONTRASENA]). **Riesgo aceptado**: sin contraseña, cualquiera con Shalev
  *   puede abrir el archivo; el cifrado solo evita que se lea o se altere con otras herramientas.
  *   Auditoría 2026-10-14 (S-01): se comprobó que el «secreto» se deriva solo de constantes XOR publicadas en este
  *   repositorio (cualquiera puede reproducirlo sin el APK), así que el modo sin contraseña NO aporta
@@ -189,7 +189,7 @@ class BackupCipher(
         private const val VERSION_V3: Byte = 3
         private const val CON_CONTRASENA: Byte = 1
         private const val SIN_CONTRASENA: Byte = 0
-        /** Ofuscación del secreto interno (XOR). No es seguridad: ver SECURITY.md (riesgo aceptado). */
+        /** Ofuscación del secreto interno (XOR). No es seguridad (riesgo aceptado). */
         private val MASCARA = intArrayOf(0x5A, 0x13, 0x7C, 0x29, 0x44, 0x61, 0x0E, 0x38)
         private val SECRETO = intArrayOf(
             0x09, 0x43, 0x2A, 0x60, 0x69, 0x23, 0x4F, 0x7B, 0x11, 0x3E, 0x13, 0x47, 0x23, 0x0E, 0x6A, 0x5D,

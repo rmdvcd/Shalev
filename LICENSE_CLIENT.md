@@ -1,6 +1,6 @@
 # Shalev — Cliente de licencias (contrato GL v1 aplicado)
 
-Cómo cumple la app Android Shalev el contrato v1 del emisor offline **GL** (`CONTEXTO_LICENCIAS.md`). Describe la activación compacta `SPVI2:`, la verificación de licencias heredadas envelope v1 ya instaladas y las mitigaciones actuales. Las decisiones históricas retiradas se resumen aquí junto al comportamiento vigente.
+Cómo cumple la app Android Shalev el contrato v1 del emisor offline **GL**. Describe la activación compacta `SPVI2:`, la verificación de licencias heredadas envelope v1 ya instaladas y las mitigaciones actuales. Las decisiones históricas retiradas se resumen aquí junto al comportamiento vigente.
 
 > **Este documento trata de la licencia de uso de la app**, no de la licencia del código fuente.
 
