@@ -40,20 +40,20 @@ Cómo cumple la app Android Shalev el contrato v1 del emisor offline **GL** (`CO
 | `devicePub` | **Punto comprimido** P-256 (33 B) de la clave del dispositivo, Base64url sin relleno. Nunca `null` |
 | `secundarias` | Apps secundarias, 0–10. Precio = base del tipo + `secundarias` × importe del tipo (1 000 / 5 000 / 9 000 / 17 000 CUP) |
 | `renueva` | Solo al renovar: `id` de la licencia instalada, auténtica y con vencimiento (`LicenseManager.licenciaRenovable`). Ausente en una primera licencia |
-| `tx` | N.º de transferencia bancaria opcional (`^[A-Za-z0-9-]{6,30}$`, la misma regla en las tres plataformas desde 2026-11-25). Modelado en el payload v=2; por seguridad y compatibilidad, `ENVIAR_TX_EN_SOLICITUD = false` (se omite del JSON cifrado SPVIR1 y se incluye en el texto visible del mensaje como `Transferencia: <tx>`) |
+| `tx` | N.º de transferencia bancaria opcional (`^[A-Za-z0-9-]{6,30}$`, la regla validada desde 2026-11-25). Modelado en el payload v=2; por seguridad y compatibilidad, `ENVIAR_TX_EN_SOLICITUD = false` (se omite del JSON cifrado SPVIR1 y se incluye en el texto visible del mensaje como `Transferencia: <tx>`) |
 
 Si el Perfil está vacío, el panel pide los datos y los guarda en el Perfil al solicitar.
 
 **Frescura y ventana de 7 días (0.24.0 / Encargo Complementario):** la emisión exige `solicitadaEn` con
 ≤ 7 días de antigüedad (ampliada desde la ventana original de 72 h) y ≤ 2 h de adelanto contra el reloj
 del emisor, nonce de 16–128 caracteres, `devicePub` de exactamente 33 B (44 en Base64url), `renueva` con
-formato `[A-Za-z0-9._:-]{1,64}` y solicitud ≤ 12 288 B. Las tres plataformas comparten la constante
+formato `[A-Za-z0-9._:-]{1,64}` y solicitud ≤ 12 288 B. La app usa la constante
 exacta `AVISO_FRESCURA` (estricta en alfabeto básico GSM-7 de 7 bits):
 `"Vale 7 dias: enviala y paga cuanto antes; si pasa ese tiempo, genera otra solicitud."`
 utilizada en solicitudes nuevas, ampliaciones de secundarias y recuperaciones de licencia.
 
-**Instrucciones de pago en la app:** cada plataforma mantiene una fuente única de métodos de cobro
-(`PaymentInstructions` en Android e iOS, `pago.py` en DShalev) con advertencia visible de no exponer
+**Instrucciones de pago en la app:** Android mantiene una fuente única de métodos de cobro
+(`PaymentInstructions`) con advertencia visible de no exponer
 datos bancarios en repositorios públicos. Antes del botón de envío se renderiza la tarjeta «Cómo pagar»
 con el desglose canónico de precio según tipo y secundarias (o diferencia de secundarias al ampliar;
 oculta en recuperación gratuita) y el aviso obligatorio:
@@ -69,7 +69,7 @@ oculta en recuperación gratuita) y el aviso obligatorio:
 
 ## 3. Activación (GL → Shalev) — licencia corta cifrada `SPVI2:`
 
-El usuario pega el mensaje de GL (o solo el código) en *Activar licencia* (desde la 0.23.1 no hay QR). Especificación completa en `LicenciaCorta.kt` y `docs/GL_PROMPT_0.23.md`; resumen en `docs/LICENCIA_0.23.md`.
+El usuario pega el mensaje de GL (o solo el código) en *Activar licencia* (desde la 0.23.1 no hay QR). Especificación completa en `LicenciaCorta.kt` y `docs/GL_ESPECIFICACION.md`; resumen en este documento.
 
 1. **Extracción:** `SPVI2:` + 210 caracteres Base64url, ignorando espacios y saltos de línea dentro del código. Las líneas de arriba no se leen. Sin código → `NotFound`, también si es una licencia larga.
 2. **Firma** ECDSA `gl-sign-v1` (claves fijadas) sobre `"SPVI-L2|"` ‖ epk ‖ ct ‖ tag (r‖s).
@@ -86,21 +86,19 @@ El usuario pega el mensaje de GL (o solo el código) en *Activar licencia* (desd
 | `Rejected` | «La licencia no es válida para este dispositivo» |
 | `Outdated` | «Ya tienes instalada una licencia más reciente» |
 
-## 4. Canje por código comercial (`GL-REDEEM-REQUEST1` / `GL-REDEEM-LICENSE1`)
+## 3 bis. Canje por código comercial (`GL-REDEEM-REQUEST1` / `GL-REDEEM-LICENSE1`)
 
-Implementado como vía paralela y directa en Android, iOS y DShalev para activar códigos alfanuméricos de 16 caracteres (`XXXX-XXXX-XXXX-XXXX`, alfabeto Crockford sin `I` ni `O`).
+Implementado como vía paralela y directa en Android para activar códigos alfanuméricos de 16 caracteres (`XXXX-XXXX-XXXX-XXXX`, alfabeto Crockford sin `I` ni `O`).
 
 1. **Identificadores de aplicación autorizados:**
-   - Android: `CANJE_APP_ID = "SHALEV-ANDROID"`, `CANJE_HABILITADO = true`.
-   - iOS: `CANJE_APP_ID = "SHALEV-IOS"`, `CANJE_HABILITADO = true`.
-   - DShalev: `CANJE_APP_ID = "DSHALEV"`, `CANJE_HABILITADO = true`.
+   - `CANJE_APP_ID = "SHALEV-ANDROID"`, `CANJE_HABILITADO = true`.
    - Flavors derivados / no oficiales: `CANJE_HABILITADO = false` y `CANJE_APP_ID = ""`.
 2. **UI condicional:** la tarjeta de canje por código solo se activa si el directorio de confianza contiene al menos un `kid` con `uso == "canje"` y `CANJE_HABILITADO` es verdadero. Si está deshabilitado, la interfaz muestra de forma legible: `«Aún no disponible en esta edición»`.
 3. **Verificación estricta:**
    - La firma de la licencia sólo se valida contra claves de `uso == "canje"` resueltas por `kid` exacto en el directorio de confianza. Se rechazan claves de firma ordinaria de licencias manuales.
    - El tipo de licencia es obligatorio y `expiresAt` es obligatorio para tipos no perpetuos. No se inventan estados ni tipos predeterminados.
    - **Límite de secundarias:** los códigos de canje nunca llevan secundarias (`MAX_SECUNDARIAS = 0`). Si una respuesta de canje declara `secundarias > 0`, se rechaza de inmediato como inválida.
-4. **Persistencia:** el sobre de canje verificado se almacena en el Keystore/Keychain de la plataforma (ancla de instalación y registro local protegido), manteniendo plena prevalencia (mayor vencimiento; perpetua gana).
+4. **Persistencia:** el sobre de canje verificado se almacena en el Keystore de Android (ancla de instalación y registro local protegido), manteniendo plena prevalencia (mayor vencimiento; perpetua gana).
 5. **Reintento por desvío de reloj (`CLOCK_SKEW`):** si el reloj local difiere más de 5 minutos del servidor, el cliente recupera la hora autorizada mediante la cabecera `Date` o el endpoint `/v1/time`, reajusta la marca temporal y reintenta exactamente una vez con nuevo `nonce` y prueba firmada, preservando el `requestId` original.
 6. **Protección contra oráculos de enumeración:** cualquier código de otra aplicación, inexistente o ya utilizado responde al usuario con el mensaje genérico:
    `«Código no válido para esta aplicación o ya utilizado»`.
@@ -132,7 +130,7 @@ Nunca se indica qué comprobación falló.
 
 ## 5. Claves de GL y Directorio de Confianza v1
 
-A partir de la versión 1.1, las tres plataformas (Android, iOS y DShalev) sustituyen el anclaje manual estático por el **Directorio de Confianza v1** (`directorio.json`, Anexo A). Las claves públicas de firma y ECDH se resuelven dinámicamente a través del `TrustDirectory` efectivo:
+A partir de la versión 1.1, Android sustituye el anclaje manual estático por el **Directorio de Confianza v1** (`directorio.json`, Anexo A). Las claves públicas de firma y ECDH se resuelven dinámicamente a través del `TrustDirectory` efectivo:
 
 | Clave | Política |
 |---|---|
@@ -146,11 +144,11 @@ A partir de la versión 1.1, las tres plataformas (Android, iOS y DShalev) susti
 - **Tamaño máximo:** 64 KiB (65 536 bytes). Cargas mayores se rechazan antes de procesar.
 - **Canal seguro:** descarga periódica únicamente por HTTPS desde `github.com/rmdvcd/Shalev`.
 - **Persistencia atómica:** el archivo de caché local se escribe mediante archivo temporal con `fsync` y reemplazo atómico, verificándose en cada arranque.
-- **Compatibilidad histórica:** `LicenseTrust` en Android e iOS delega sus consultas al directorio efectivo; si no está inicializado o la licencia es de un emisor previo conocido, consulta la lista histórica de firmas fijadas. `GoldenVectorTest` sigue verificando byte a byte.
+- **Compatibilidad histórica:** `LicenseTrust` delega sus consultas al directorio efectivo; si no está inicializado o la licencia es de un emisor previo conocido, consulta la lista histórica de firmas fijadas. `GoldenVectorTest` sigue verificando byte a byte.
 
 ## 5 bis. Canje GL v1, Reloj y Sub-tokens
 
-1. **Cliente de canje directo (Anexo B / S7):** además de la activación offline con código `SPVI2:`, Android e iOS incorporan el cliente de canje directo contra el servicio central GL v1 mediante transcripciones canónicas big-endian (`REDEEM-REQ-v1`, `REDEEM-RESP-v1`).
+1. **Cliente de canje directo (Anexo B / S7):** además de la activación offline con código `SPVI2:`, Android incorpora el cliente de canje directo contra el servicio central GL v1 mediante transcripciones canónicas big-endian (`REDEEM-REQ-v1`, `REDEEM-RESP-v1`).
 2. **Recuperación de reloj (`CLOCK_SKEW` / S4):** ante un desfase horario entre el dispositivo y el servidor, el cliente extrae `serverTime` de la respuesta, consulta `/v1/time` y permite resetear la marca de agua del reloj de instalación, liberando el bloqueo `ClockTampered` cuando la hora se normaliza.
 3. **Renovación dominada (`Absorbed` / S3):** si se canjea una licencia que no extiende la cobertura de la licencia actualmente instalada (por ejemplo, canjear una licencia mensual sobre una anual o perpetua), el sistema no retrocede el vencimiento, conserva la de mayor duración y reporta el resultado `Absorbed`.
 4. **Permisos anclados en secundarias (S2):** las apps secundarias comprueban que el sub-token de la primaria esté firmado por una clave de dispositivo válida, verificando que la clave principal no esté marcada como `comprometida` en el directorio ni la licencia revocada.
@@ -195,7 +193,7 @@ La tabla registra decisiones de versiones anteriores; **no** describe el payload
 | Renovación sin perder días, `renueva` (0.22.0, L-e) | No (campo extra al final) | **Sí:** GL calcula `venceEn = max(ahora, venceEn anterior) + duración` con SUS registros |
 | `licenseId` fuera del envelope (N1) | No | Resuelto: GL lo pone en la línea «ID:» (solo afecta a la larga ya instalada) |
 | **Solicitud `SPVIR1` + licencia corta cifrada `SPVI2` únicas, mensaje «datos + renglón + código», solo texto (0.23.0; QR quitado en la 0.23.1)** | **Sí:** solicitud `v = 2` y la larga deja de activarse; las claves de GL no cambian | **Sí:** ver `docs/GL_ESPECIFICACION.md` |
-| **Ampliación de apps secundarias (`amplia`) sobre una licencia instalada (1.0.2)** | No (campo opcional `amplia` mutuamente excluyente con `renueva` y `recupera`; `secundarias` lleva el nuevo total `1..10`) | **Sí:** GL conserva el `venceEn` (o `PERPETUA`) de la licencia original y cobra tarifa fija por secundaria añadida (`1 000 / 5 000 / 9 000 / 17 000 CUP` según tipo); ver `docs/gl-ampliar-secundarias.patch` |
+| **Ampliación de apps secundarias (`amplia`) sobre una licencia instalada (1.0.2)** | No (campo opcional `amplia` mutuamente excluyente con `renueva` y `recupera`; `secundarias` lleva el nuevo total `1..10`) | **Sí:** GL conserva el `venceEn` (o `PERPETUA`) de la licencia original y cobra tarifa fija por secundaria añadida (`1 000 / 5 000 / 9 000 / 17 000 CUP` según tipo) |
 
 ## 9. Pruebas
 
@@ -268,5 +266,5 @@ El protocolo de canje comercial permite activar una licencia introduciendo un c�
 2. **Reintento ante `CLOCK_SKEW`:** si el Worker devuelve `CLOCK_SKEW`, el cliente extrae `serverTime` (o consulta `/v1/time`), actualiza la marca de agua del reloj local (`lastSeen`) y reintenta exactamente una vez firmando con el nuevo `requestedAt` (ISO con milisegundos en UTC), un nuevo `nonce` y el **mismo** `requestId`.
 3. **Persistencia del sobre verificable:** se guarda únicamente el sobre firmado de origen `CANJE`, jamás el código comercial de 16 caracteres.
 4. **Independencia de activación offline:** la activación tradicional mediante `SPVI2:` se mantiene intacta e independiente.
-5. **Restricción de producción:** el Worker central mantiene `ALLOWED_APPS=DSHALEV` y `MAX_SECUNDARIAS=0`. Las ediciones de Android e iOS incluyen el cliente y cableado completo, pero mantienen el servicio deshabilitado por defecto indicando claramente que no está disponible aún para la edición móvil respectiva.
+5. **Restricción de producción:** el Worker central mantiene `ALLOWED_APPS` y `MAX_SECUNDARIAS=0`. La edición Android incluye el cliente y el cableado completo, pero mantiene el servicio deshabilitado por defecto indicando claramente que no está disponible aún.
 

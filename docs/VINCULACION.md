@@ -14,7 +14,7 @@ Una instalación nueva o una actualización comienza como **principal**, salvo q
 
 ## Decisiones del usuario (P38)
 
-1. **Transporte:** conexión directa por wifi del local, zona wifi o datos móviles (1.0.1; 1.0.7 añade selector explícito de red). Solo las builds Android que configuran el endpoint HTTPS aprobado (`-PshalevRelayUrl=...`) pueden usar además el intermediario remoto opcional, no habilitado por defecto, autorizado el 2026-11-05; iOS usa conexión directa y no utiliza este relé. En conexión directa, el QR `SPVI-VINC1:` lleva hasta 32 IPv4 numéricas utilizables, filtradas por la red elegida en **Ajustes → Apps vinculadas** (tarjeta «Red para anunciar este teléfono», con LAN por defecto, Punto de acceso o Datos móviles):
+1. **Transporte:** conexión directa por wifi del local, zona wifi o datos móviles (1.0.1; 1.0.7 añade selector explícito de red). Solo las builds Android que configuran el endpoint HTTPS aprobado (`-PshalevRelayUrl=...`) pueden usar además el intermediario remoto opcional, no habilitado por defecto, autorizado el 2026-11-05. En conexión directa, el QR `SPVI-VINC1:` lleva hasta 32 IPv4 numéricas utilizables, filtradas por la red elegida en **Ajustes → Apps vinculadas** (tarjeta «Red para anunciar este teléfono», con LAN por defecto, Punto de acceso o Datos móviles):
    - **LAN (por defecto):** interfaces wifi del local, Ethernet o cable (`wlan*`, `wifi*`, `swlan*`, `p2p*`, `eth*`, `en*`).
    - **Punto de acceso:** interfaces de la zona wifi del teléfono (`ap*`, `softap*`).
    - **Datos móviles:** interfaces celulares (`rmnet*`, `ccmni*`, `ccemni*`, `cc2mni*`, `pdp*`, `wwan*`, `cell*`).
@@ -110,7 +110,7 @@ app/common/PermisosLocales.kt         LocalPermisosApp (oculta botones según pe
 - La principal solo reenvía el catálogo si su hash SHA-256 cambió.
 - Al reemplazar el catálogo, la secundaria vuelve a descontar sus ventas aún no enviadas, para que lo ya vendido no «resucite».
 
-**Modo actual de la secundaria (0.32.0):** la sincronización de datos es manual (botón «Sincronizar ahora», abrir turno y acciones que requieren a la principal), pero la sesión de presencia se mantiene abierta con `Ping` cada 30 s; un `Aviso` informa que cambió el catálogo, no lo descarga automáticamente. Si se pierde la conexión, Android reintenta desde 5 s hasta 60 s e iOS desde 2 s hasta 60 s. Tras un corte de red o cambio temporal de Wi-Fi/datos, el cliente vuelve a probar las direcciones guardadas y, en la red local, NSD/Bonjour. Si el QR ya se autenticó pero falla la primera descarga, también se reintenta el catálogo inicial; si falla el propio saludo de vinculación, vuelve a escanear el QR vigente.
+**Modo actual de la secundaria (0.32.0):** la sincronización de datos es manual (botón «Sincronizar ahora», abrir turno y acciones que requieren a la principal), pero la sesión de presencia se mantiene abierta con `Ping` cada 30 s; un `Aviso` informa que cambió el catálogo, no lo descarga automáticamente. Si se pierde la conexión, Android reintenta desde 5 s hasta 60 s. Tras un corte de red o cambio temporal de Wi-Fi/datos, el cliente vuelve a probar las direcciones guardadas y, en la red local, NSD/Bonjour. Si el QR ya se autenticó pero falla la primera descarga, también se reintenta el catálogo inicial; si falla el propio saludo de vinculación, vuelve a escanear el QR vigente.
 
 ## Seguridad
 
@@ -263,7 +263,7 @@ Esta funcionalidad está en la rama de trabajo basada en `2343adb143327c773c9ea7
 
 ### Principal → Secundaria
 
-- Android e iOS piden una exportación de respaldo registrada en este teléfono antes de cambiar de rol. El único bypass es la configuración inicial en la que se optó explícitamente por Secundaria, antes de vincular empleados.
+- Android pide una exportación de respaldo registrada en este teléfono antes de cambiar de rol. El único bypass es la configuración inicial en la que se optó explícitamente por Secundaria, antes de vincular empleados.
 - Se confirma la acción destructiva y se escanea el QR de la Principal. El cambio de datos ocurre solo cuando el vínculo se ha autenticado; un error previo al commit no debe borrar la base local. El respaldo exportado queda aparte y no se importa automáticamente.
 
 ### Secundaria → Principal
@@ -276,7 +276,7 @@ Esta funcionalidad está en la rama de trabajo basada en `2343adb143327c773c9ea7
 
 ### Formato, caché y compatibilidad
 
-- No cambia el formato portable: `.shalev` contenedor v4, DTO v5. Android usa `exportarParaSincronizacion` (sin actualizar el recordatorio de respaldo y sin bloque de licencia); iOS genera el mismo formato Android sin el bloque de licencia. La autorización/id temporal se excluye de respaldos Android e iOS.
+- No cambia el formato portable: `.shalev` contenedor v4, DTO v5. Android usa `exportarParaSincronizacion` (sin actualizar el recordatorio de respaldo y sin bloque de licencia). La autorización/id temporal se excluye de los respaldos.
 - El archivo interno no lleva contraseña y su clave está ofuscada en el código público: **no es confidencial si alguien obtiene una copia**. El canal de sesión autenticado AES-256-GCM protege el tránsito; no convierte la caché en respaldo protegido. La Principal conserva su copia saliente hasta 24 h. El archivo entrante vive en la caché privada hasta completar el cambio/borrarlo o que el sistema purgue la caché. La limpieza de temporales no equivale a borrado seguro.
 - Room v21 añade `empleado.solicitudImportacionId` y `empleado.estadoSolicitudImportacion` (default `NINGUNA`); migración 20→21. El JSON de v21 y la migración SQL están en el árbol, pero deben generarse/validarse con Room/KSP. Una principal anterior que no devuelva el id/estado se muestra como incompatible y debe actualizarse.
-- Pruebas añadidas: lógica del ViewModel Android para solicitud/espera/autorización/consumo; compuerta y transmisión por bloques (`CopiaBaseSyncTest`); serialización del protocolo; migración 20→21; y exclusión del estado de autorización en respaldos iOS. Son cobertura fuente pendiente de ejecutar, no resultados medidos. Falta prueba de extremo a extremo cliente-servidor e intercambio Android↔iOS en dispositivos.
+- Pruebas añadidas: lógica del ViewModel Android para solicitud/espera/autorización/consumo; compuerta y transmisión por bloques (`CopiaBaseSyncTest`); serialización del protocolo; migración 20→21; y exclusión del estado de autorización en respaldos. Son cobertura fuente pendiente de ejecutar, no resultados medidos. Falta prueba de extremo a extremo cliente-servidor e intercambio entre dos dispositivos.

@@ -23,7 +23,7 @@ import org.junit.Test
 /**
  * 0.23.0 (Prompt 64): licencia corta CIFRADA (`SPVI2:`), única forma que se activa; mensaje «características + renglón +
  * código»; lectura desde cualquier texto o QR; renovación sin perder días. El emisor simulado ([FakeGl.issue]) sigue la
- * especificación de [LicenciaCorta] (la misma que recibe GL en `docs/GL_PROMPT_0.23.md`).
+ * especificación de [LicenciaCorta] (la misma que recibe GL en `docs/GL_ESPECIFICACION.md`).
  */
 class LicenciaCortaTest {
     private val t0 = Instant.parse("2026-10-03T20:00:00Z")
@@ -216,7 +216,7 @@ class LicenciaCortaTest {
         assertTrue(manager().state() is LicenseState.Active)
     }
 
-    // ---------- Vector de referencia (el mismo de docs/GL_PROMPT_0.23.md) ----------
+    // ---------- Vector de referencia (el mismo de docs/GL_ESPECIFICACION.md) ----------
 
     /**
      * Escrito con `tools/licencia/probar_gl.py vector` (Python, otra implementación) con una clave de firma de PRUEBA y

@@ -1,6 +1,6 @@
 # Shalev para Android
 
-Esta carpeta es la raíz independiente del proyecto Android nativo. El proyecto Gradle, su wrapper y todos sus módulos están juntos aquí; no depende de las carpetas de iOS ni de Web-Desktop.
+Esta carpeta es la raíz del proyecto Android nativo. El proyecto Gradle, su wrapper y todos sus módulos están juntos aquí.
 
 ## Módulos
 

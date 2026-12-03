@@ -15,7 +15,7 @@ import org.junit.Test
 import java.time.Instant
 
 /**
- * Pruebas de ataque para la corrección D1 (IMPLEMENTACION_SHALEV.md §3.1, §3.2 y §3.3):
+ * Pruebas de ataque para la corrección D1 (contrato en `docs/GL_ESPECIFICACION.md`):
  *  1. Permiso firmado con clave del atacante -> bloqueado.
  *  2. Permiso quitado -> bloqueado (fail-closed).
  *  3. Cuota alterada -> bloqueado.

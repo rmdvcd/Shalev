@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Comprobación de build D3: verificación de raíces de confianza en compilaciones release.
 
-Garantiza que ningún release de Android, iOS o DShalev se produzca con raíces
-vacías (``RAIZ_A_SPKI`` / ``RAIZ_B_SPKI``) o con claves de prueba de desarrollo,
-lo que dejaría el canje de licencias cerrado sin aviso al usuario.
+Garantiza que un release de Android no se produzca con raíces vacías
+(``RAIZ_A_SPKI`` / ``RAIZ_B_SPKI``) o con claves de prueba de desarrollo, lo que
+dejaría el canje de licencias cerrado sin aviso al usuario.
 
 Uso:
     python3 tools/verificacion/verificar_raices_release.py [--release]
@@ -19,14 +19,9 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 RUTA_ANDROID = ROOT_DIR / "Android" / "licencia" / "src" / "main" / "kotlin" / "cu" / "shalev" / "licencia" / "TrustDirectory.kt"
-RUTA_IOS = ROOT_DIR / "iOS" / "Sources" / "Domain" / "TrustDirectory.swift"
-RUTA_DSHALEV = ROOT_DIR / "Web-Desktop" / "dshalev" / "licencia" / "directorio.py"
-
 RUTA_REDEEM_ANDROID = ROOT_DIR / "Android" / "licencia" / "src" / "main" / "kotlin" / "cu" / "shalev" / "licencia" / "redeem" / "RedeemContract.kt"
-RUTA_REDEEM_IOS = ROOT_DIR / "iOS" / "Sources" / "Domain" / "Redeem" / "RedeemContract.swift"
-RUTA_CONFIG_DSHALEV = ROOT_DIR / "Web-Desktop" / "dshalev" / "licencia" / "config_licencia.py"
 
-CANJE_APP_IDS_PERMITIDOS = {"DSHALEV", "SHALEV-ANDROID", "SHALEV-IOS"}
+CANJE_APP_IDS_PERMITIDOS = {"SHALEV-ANDROID"}
 
 MARCADORES_TEST = {
     "",
@@ -46,28 +41,6 @@ def extraer_raices_android() -> tuple[str, str]:
     return ma.group(1).strip(), mb.group(1).strip()
 
 
-def extraer_raices_ios() -> tuple[str, str]:
-    if not RUTA_IOS.exists():
-        raise FileNotFoundError(f"No se encontró {RUTA_IOS}")
-    texto = RUTA_IOS.read_text(encoding="utf-8")
-    ma = re.search(r'static\s+let\s+rootASPKI\s*:\s*String\s*=\s*"([^"]*)"', texto)
-    mb = re.search(r'static\s+let\s+rootBSPKI\s*:\s*String\s*=\s*"([^"]*)"', texto)
-    if not ma or not mb:
-        raise ValueError("No se encontraron constantes rootASPKI / rootBSPKI en iOS")
-    return ma.group(1).strip(), mb.group(1).strip()
-
-
-def extraer_raices_dshalev() -> tuple[str, str]:
-    if not RUTA_DSHALEV.exists():
-        raise FileNotFoundError(f"No se encontró {RUTA_DSHALEV}")
-    texto = RUTA_DSHALEV.read_text(encoding="utf-8")
-    ma = re.search(r'RAIZ_A_SPKI\s*=\s*"([^"]*)"', texto)
-    mb = re.search(r'RAIZ_B_SPKI\s*=\s*"([^"]*)"', texto)
-    if not ma or not mb:
-        raise ValueError("No se encontraron constantes RAIZ_A_SPKI / RAIZ_B_SPKI en DShalev")
-    return ma.group(1).strip(), mb.group(1).strip()
-
-
 def extraer_app_id_android() -> str:
     if not RUTA_REDEEM_ANDROID.exists():
         return ""
@@ -76,24 +49,8 @@ def extraer_app_id_android() -> str:
     return m.group(1).strip() if m else ""
 
 
-def extraer_app_id_ios() -> str:
-    if not RUTA_REDEEM_IOS.exists():
-        return ""
-    texto = RUTA_REDEEM_IOS.read_text(encoding="utf-8")
-    m = re.search(r'defaultAppID\s*=\s*"([^"]*)"', texto)
-    return m.group(1).strip() if m else ""
-
-
-def extraer_app_id_dshalev() -> str:
-    if not RUTA_CONFIG_DSHALEV.exists():
-        return ""
-    texto = RUTA_CONFIG_DSHALEV.read_text(encoding="utf-8")
-    m = re.search(r'APP_ID\s*=\s*"([^"]*)"', texto)
-    return m.group(1).strip() if m else ""
-
-
 def verificar_raices(es_release: bool = False) -> list[str]:
-    """Comprueba el estado de las raíces y CANJE_APP_ID en las 3 plataformas.
+    """Comprueba el estado de las raíces y CANJE_APP_ID de Android.
 
     En modo release (es_release=True), devuelve una lista de errores si alguna raíz
     está vacía o es un marcador de prueba, o si CANJE_APP_ID no está en el conjunto permitido.
@@ -101,33 +58,18 @@ def verificar_raices(es_release: bool = False) -> list[str]:
     errores = []
 
     android_a, android_b = extraer_raices_android()
-    ios_a, ios_b = extraer_raices_ios()
-    dshalev_a, dshalev_b = extraer_raices_dshalev()
 
-    plataformas = [
-        ("Android", android_a, android_b),
-        ("iOS", ios_a, ios_b),
-        ("DShalev", dshalev_a, dshalev_b),
-    ]
+    if es_release:
+        if not android_a or android_a in MARCADORES_TEST:
+            errores.append("[Android] RAIZ_A_SPKI no puede estar vacía ni ser de prueba en release.")
+        if not android_b or android_b in MARCADORES_TEST:
+            errores.append("[Android] RAIZ_B_SPKI no puede estar vacía ni ser de prueba en release.")
 
-    for nombre, ra, rb in plataformas:
-        if es_release:
-            if not ra or ra in MARCADORES_TEST:
-                errores.append(f"[{nombre}] RAIZ_A_SPKI no puede estar vacía ni ser de prueba en release.")
-            if not rb or rb in MARCADORES_TEST:
-                errores.append(f"[{nombre}] RAIZ_B_SPKI no puede estar vacía ni ser de prueba en release.")
-
-    app_ids = [
-        ("Android", extraer_app_id_android()),
-        ("iOS", extraer_app_id_ios()),
-        ("DShalev", extraer_app_id_dshalev()),
-    ]
-
-    for nombre, app_id in app_ids:
-        if app_id not in CANJE_APP_IDS_PERMITIDOS:
-            errores.append(
-                f"[{nombre}] CANJE_APP_ID '{app_id}' no está en el conjunto permitido {CANJE_APP_IDS_PERMITIDOS}."
-            )
+    app_id = extraer_app_id_android()
+    if app_id not in CANJE_APP_IDS_PERMITIDOS:
+        errores.append(
+            f"[Android] CANJE_APP_ID '{app_id}' no está en el conjunto permitido {CANJE_APP_IDS_PERMITIDOS}."
+        )
 
     return errores
 

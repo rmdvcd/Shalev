@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "descripcion": "Precios y tarifas canónicas de licencias Shalev (CUP) compartidas por Android, iOS y DShalev",
+  "descripcion": "Precios y tarifas canónicas de licencias Shalev (CUP) para Android",
   "moneda": "CUP",
   "tarifas": {
     "MENSUAL": {

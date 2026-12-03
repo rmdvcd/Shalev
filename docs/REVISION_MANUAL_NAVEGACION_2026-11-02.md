@@ -5,8 +5,8 @@
 Revisión estática de las rutas y la navegación principal de Android, el manual incluido,
 las pantallas de Inicio, Inventario, Servicios, Registros y Ajustes y los componentes
 compartidos de barras y ventanas. Se consultó también la auditoría anterior
-[AUDITORIA_UI_UX_IX_2026-10-28.md](AUDITORIA_UI_UX_IX_2026-10-28.md), que inventaría
-las demás pantallas y emergentes de Android e iOS. Esa auditoría es histórica y no
+[UI_UX_IX.md](../UI_UX_IX.md), que inventaría
+las demás pantallas y emergentes de Android. Esa auditoría es histórica y no
 sustituye una inspección visual de esta versión.
 
 ## Hallazgos tratados
@@ -29,7 +29,7 @@ sustituye una inspección visual de esta versión.
 ## Pendiente de verificación
 
 No se ha ejecutado la aplicación ni se han inspeccionado visualmente todas las pantallas,
-orientaciones y diálogos en este entorno. Tampoco se ha verificado IShalev en esta revisión.
+orientaciones y diálogos en este entorno.
 Antes de dar por completa la auditoría, comprobar en Android la navegación de vuelta, la
 selección durante la venta y los permisos de secundarias; revisar ventanas y pies en modo
 claro/oscuro, horizontal, teclado visible, texto grande y TalkBack. Regrabar las capturas

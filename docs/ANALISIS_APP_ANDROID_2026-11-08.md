@@ -6,7 +6,7 @@
 
 ## Nota sobre las skills solicitadas
 
-No encontré en el checkout ni en los archivos disponibles del entorno definiciones ejecutables de las skills **Ponytail** o **UI IX Pro MAX**. Por eso no atribuyo a esas skills reglas particulares que no puedo verificar ni afirmo haberlas ejecutado. Para no detener el análisis, presento dos pasadas diferenciadas: **Ponytail (pasada estructural)** —producto, arquitectura, dependencias, flujos y riesgos— y **UI IX Pro MAX (pasada de interfaz)** —usabilidad, accesibilidad, consistencia y fricción—. La pasada UI contrasta además el código con las decisiones y hallazgos ya documentados en `UI_UX_IX.md` y `docs/AUDITORIA_UI_UX_IX_2026-10-28.md`.
+No encontré en el checkout ni en los archivos disponibles del entorno definiciones ejecutables de las skills **Ponytail** o **UI IX Pro MAX**. Por eso no atribuyo a esas skills reglas particulares que no puedo verificar ni afirmo haberlas ejecutado. Para no detener el análisis, presento dos pasadas diferenciadas: **Ponytail (pasada estructural)** —producto, arquitectura, dependencias, flujos y riesgos— y **UI IX Pro MAX (pasada de interfaz)** —usabilidad, accesibilidad, consistencia y fricción—. La pasada UI contrasta además el código con las decisiones y hallazgos ya documentados en `UI_UX_IX.md`.
 
 Esto es una **revisión de fuentes y documentación**, no una prueba manual sobre teléfono ni una nueva ejecución de `shalevCheck`. Las observaciones están separadas entre hechos del código, deuda ya documentada y recomendaciones por validar.
 
@@ -209,7 +209,7 @@ Es un diagrama conceptual resumido, no reproduce todas las columnas ni cardinali
 
 ## 5. Fuentes inspeccionadas
 
-- Arquitectura/estado: `AGENTS.md`, `README.md`, `UI_UX_IX.md`, `docs/AUDITORIA_UI_UX_IX_2026-10-28.md`.
+- Arquitectura/estado: `AGENTS.md`, `README.md`, `UI_UX_IX.md`.
 - UI y navegación: `Android/app/src/main/kotlin/cu/shalev/app/root/`, `navigation/`, `onboarding/`, `venta/`, `inicio/`, `inventario/`, `registros/`.
 - Dominio: `Android/domain/src/main/kotlin/cu/shalev/domain/model/`, `repository/`, `usecase/VentaUseCases.kt`, `usecase/OnboardingUseCases.kt`.
 - Persistencia: `Android/data/src/main/kotlin/cu/shalev/data/db/`, `db/entity/Entities.kt`, `db/dao/`, `repository/`, `sync/`, `security/`, `respaldo/`.

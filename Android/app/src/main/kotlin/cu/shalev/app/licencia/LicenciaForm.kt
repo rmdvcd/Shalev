@@ -60,7 +60,7 @@ data class LicenciaForm(
     val transferenciaOk: Boolean
         get() {
             val t = transferencia.trim()
-            // 6–30: misma regla que iOS y DShalev (la más estricta de las tres).
+            // 6–30: longitud permitida del nombre de la licencia.
             return t.isEmpty() || t.matches(Regex("^[A-Za-z0-9-]{6,30}$"))
         }
     val valido: Boolean get() = nombreOk && apellidosOk && ciOk && telefonoOk && transferenciaOk

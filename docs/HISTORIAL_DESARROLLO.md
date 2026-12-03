@@ -1,76 +1,30 @@
-## Paridad visual y de lectura en las tres apps (2026-12-02)
+## Solo queda la app Android: retiro de plataformas y depuración del repositorio (2026-12-03)
 
-- **Objetivo:** cerrar los hallazgos P1–P3 de la revisión UI/UX: gráficos con la misma paleta y el mismo
-  agrupamiento en Android, iOS y escritorio; fechas y acciones de cabecera legibles; e indicadores que avisan
-  cuando una fila de pestañas sigue hacia un lado. La identidad visual no cambia: se reutilizan los tokens.
-- **Escritorio:** `app.css` declara los **seis** tonos de Android/iOS en claro y oscuro, con `--chart-6` y
-  `.grafico-punto.tono-6`; la dona asigna `i % 6 + 1` y agrupa las porciones menores en «Otras» con el nuevo
-  `graficos.agrupar_porciones(maximo=6)`. Orbitron se carga en local (`@font-face` sobre `static/orbitron.ttf`)
-  en vez de pedirla a un servicio; Ventas y el panel muestran la fecha y la hora en dos líneas; Inventario
-  agrupa CSV/Excel/Lista/Tarjetas/Historial en «Exportar» y «Gestionar recetas» deja de competir como botón
-  secundario.
-- **iOS:** el gráfico de Ventas y el área de Ganancia siguen el período elegido (horas en turno y hoy, días en
-  semana y mes, meses en el año) con los mismos cubos que `Estadisticas.granularidad` de Android, incluidos los
-  vacíos; ambos llevan resumen accesible. El verde de WhatsApp y las medallas del Top 3 pasan a tokens de
-  `DesignSystem.swift` (`shalevWhatsapp`, `shalevMedal*`).
-- **Android:** la fila desplazable de pestañas de Registros desvanece el borde del lado por el que quedan
-  pestañas ocultas, dibujado sobre la propia fila para no alterar el alto disponible de la lista. Las capturas
-  Roborazzi se regeneraron para 1.0.1 y el asistente de Licencia captura cada paso desde su arranque real (con
-  datos completos empieza en «Pide la licencia»).
-- **Documentación:** `UI_UX_IX.md` describe los cinco destinos reales de Android y explica por qué iOS conserva
-  «Herramientas» como quinto destino (fichas de costo y calculadora, sin equivalente Android) y abre Ajustes
-  desde Inicio.
-- **Verificado aquí:** Web `pytest` **356 pasan, 33 omitidas**; Android `shalevCheck` (tests JVM, lint, APK y
-  permisos) y `:app:recordRoborazziDebug` en verde; APK universal instalado y abierto en el teléfono
-  `4bc9f8f3`, con las dos instancias web en 47812 y 47813 respondiendo `/healthz`. **No verificado:** build iOS
-  (no hay Xcode en Windows), instrumentados Android, TalkBack/VoiceOver ni la revisión visual en dos teléfonos.
-
-## La CSP del escritorio descartaba estilos y guiones en línea (2026-11-28)
-
-- **Objetivo:** la cabecera `Content-Security-Policy` de DShalev ya declaraba `style-src 'self'` y `script-src 'self'`,
-  pero las pantallas de licencia y los puntos de leyenda seguían usando `style="..."`, `onclick`/`onchange` y un
-  `<script>` incrustado. El navegador los descartaba en silencio: los puntos de la leyenda salían sin color, el botón
-  Copiar no copiaba y el cálculo estimado del precio no se actualizaba al cambiar el plan.
-- **Qué se hizo.** Los colores de leyenda pasan a clases `grafico-punto tono-1..5` (`--chart-N`); los estilos de
-  `/licencia`, `/licencia/solicitar` y `/licencia/activar` viven en el bloque «Licencia» de `app.css`; y los
-  manejadores pasan a `static/licencia.js` con `data-copiar`, `data-copiar-texto` y `data-seleccionar`. La calculadora
-  lee su configuración de los `data-*` de `#form-licencia`.
-- **Tokens, no valores fijos.** Los `style` en línea usaban respaldos que no existen en el tema (`--border-color`,
-  `--primary-accent`, `--surface-bg`), así que el borde salía siempre claro. Ahora usan `--line`, `--accent` y
-  `--surface-2`, y el borde y el fondo del campo siguen el tema oscuro. Los radios usan `--radius-sm`, como exige
-  `test_diseno_guia`.
-- **Regresión:** `tests/test_csp_estilos.py` (4 pruebas): la cabecera sigue sin `unsafe-inline`, ninguna página lleva
-  `style=`, manejadores en línea ni `<script>` sin `src`, y las leyendas usan clases de tono.
-- **Verificado aquí:** `pytest` Web **353/353** y la app real en `127.0.0.1:47813`: los seis puntos de leyenda con
-  color calculado (`#2b4fa3`, `#b4541a`, `#2f6f80`), ningún atributo `style` del propio documento, Copiar cambia a
-  «Copiado» y la calculadora pasa de 6 000 a 50 000 (anual) y a 68 000 con dos secundarias. **No verificado:**
-  lectores de pantalla ni otros navegadores. `test_sync_server` sigue siendo intermitente (falló dos veces antes de
-  este cambio y pasó en la última corrida); no lo toca esta entrada.
-
-## Navegación de DShalev alineada a Android y perfil del negocio (2026-11-24)
-
-- **Objetivo:** acercar la estructura del escritorio a las cinco pestañas principales de Android, manteniendo las
-  funciones propias del escritorio accesibles dentro de las áreas correspondientes, en vez de mostrarlas como 14
-  destinos independientes.
-- **Estructura:** rail de cinco entradas: Inicio, Inventario, Servicios, Registros y Ajustes. Registros agrupa Ventas,
-  Turnos, Reportes y Clientes mediante pestañas internas; Inventario ofrece Recetas; Ajustes reúne Perfil, módulos,
-  red, licencia, respaldo, ayuda, equipo y herramientas de escritorio. Inventario y Servicios mantienen el filtrado
-  por módulos del negocio. Los pictogramas de los cinco destinos usan los paths Android; el logo de encabezado y el
-  favicon usan el launcher Android.
-- **Perfil:** se añade `dshalev/perfil.py` y `/perfil` para nombre, apellidos, CI, teléfono(s), nombre comercial y nombre
-  editable del local que atribuye las ventas web. También se puede cargar, previsualizar, reemplazar o quitar logo/foto;
-  el navegador la reduce a PNG y el servidor la conserva dentro de `app_meta`, en la base cifrada y su respaldo. Se usa
-  en PDF y PNG de lista de precios/tarjetas promocionales sin añadir dependencias al ejecutable. Solo administra el
-  usuario admin. Validaciones de nombre, CI cubano (fecha/centuria) y teléfono se alinean con `PerfilLogic` y
-  `Validators.kt`. No se añadieron tarjetas ni datos de cobro electrónico: el propietario aprobó explícitamente solo
-  esos elementos del perfil.
-- **Rankings:** se completan los ocho tipos de listas de Inicio con ventas locales y móviles. Se confirmó que `VentaDto`
-  ya trae el nombre del local y se reutiliza; no fue necesario cambiar el protocolo. En ventas web se usa el nombre
-  editable del local en Perfil para agregarlas con las móviles.
-- **Documentación:** manual Markdown actualizado y PDF regenerado con `tools/manual/generar_pdf.py` (34 páginas).
-- **Verificado aquí:** suite Web **381/381** y `npm test` **6/6**. **No verificado:** navegador visual/Windows; tampoco
-  se ha contrastado en dispositivo Android. La paridad de tarjetas bancarias y configuración de pago sigue fuera
-  del alcance aprobado.
+- **Petición del dueño:** eliminar iOS y Web-Desktop y todas sus referencias en la app Android, y depurar el
+  repositorio de elementos innecesarios u obsoletos (limpieza agresiva de medios, purga de menciones históricas
+  y retiro del PDF del manual).
+- **Retirado del árbol:** `iOS/`, `Web-Desktop/`, `MIPVentaX_Debug/`, los workflows `ios-build.yml` y
+  `dshalev-windows.yml`, `MANUAL_USUARIO.pdf`, los MP4/MP3/PNG de `promocion/` y los documentos de plataforma,
+  paridad, auditorías y planes que solo aplicaban a esas apps (`DSHALEV_*`, `PARIDAD_ANDROID.md`,
+  `COMPROBACION_PARIDAD_ISHALEV_2026-11-08.md`, `FIRMA_IOS.md`, `PRUEBAS_IA_SHALEV_DSHALEV.md`,
+  `PRUEBAS_VENTANAS_DSHALEV.md`, `IMPLEMENTACION_SHALEV.md`, `docs/IMPLEMENTACION_NOTAS.md`, los `PROMPT_*`
+  duplicados y los parches de `docs/`).
+- **Contrato GL:** los anexos A y B que vivían en `IMPLEMENTACION_SHALEV.md` pasan a
+  `docs/GL_ESPECIFICACION.md`; el cliente y sus pruebas apuntan a ese documento.
+- **Directorio de confianza:** el catálogo firmado `canje.app_ids` queda solo con `SHALEV-ANDROID` y se
+  re-firma con la Raíz A de prueba en `docs/vectores/directorio-v1.json` y en
+  `Android/licencia/src/main/resources/directorio-bootstrap.json`. El transcript canónico del canje se
+  recalcula; `RedeemContractTest` conserva su vector fijado.
+- **Historial y verificación:** `docs/HISTORIAL_DESARROLLO.md` y `docs/VERIFICACION.md` se depuran de
+  secciones, viñetas y enlaces muertos de las apps retiradas; se conservan las entradas de Android.
+- **Medios:** las capturas de `promocion/capturas/` y `Android/app/capturas/` se conservan (son fuente del
+  manual y de la ficha de Play); vídeos, collages, audio, subtítulos e informes se regeneran con `tools/` y
+  quedan en `.gitignore`. Los textos de `promocion/campana_social/` siguen versionados.
+- **Verificado aquí:** `python3 -m unittest discover -s tools/verificacion/tests` (29 pruebas, OK),
+  `tools/verificacion/botones.py` (0 incumplimientos) y la firma de los dos directorios comprobada con
+  `cryptography` sobre la Raíz A de prueba. **No ejecutados:** Gradle, tests JVM/instrumentados ni capturas
+  (sin JDK ni Android SDK en el contenedor). El historial de git no se reescribe: `.git` conserva los commits
+  anteriores aunque el árbol de trabajo ya no tenga esos archivos.
 
 ## La clave maestra de depuración se perdía al releer el almacén (2026-11-26)
 
@@ -86,342 +40,16 @@
   APK debug reinstalado en el teléfono, seed ejecutado y la app abierta en Inicio con los tres locales. **No
   verificado:** instrumentados (no se ejecutaron en esta máquina) ni build de release.
 
-## Gráficos de Inicio de DShalev con la misma forma que Android (2026-11-24)
-
-- **Objetivo:** el propietario pidió igualar el dibujo. Hasta aquí el escritorio usaba barras `<progress>` donde
-  Android e iOS usan área y dona; se había documentado como diferencia de forma y quedó a su decisión.
-- **Qué se hizo.** Nuevo `dshalev/graficos.py`: genera el **área** y la **dona** como SVG en el servidor. No se añade
-  ninguna librería de dibujo al ejecutable portable (sigue sin `Pillow` ni `reportlab`) y el gráfico no depende de
-  JavaScript, así que se ve aunque el navegador tenga los scripts bloqueados.
-- **La geometría es la de `Charts.kt`, no una parecida.** Series normalizadas contra el **mismo** máximo
-  (`normalizarJuntas`), curva suave por el punto medio (`cubicTo(mx, a.y, mx, b.y, b.x, b.y)`), relleno del área al
-  **18 %** con el trazo encima, eje X sin eje Y ni rejilla, etiquetas repartidas como `ChartMath.indicesEtiquetas`
-  (primero y último siempre), y dona con arcos desde las 12 en punto, sentido horario, **2°** de separación,
-  pista de fondo y leyenda con nombre, valor y porcentaje escritos para que el color no sea el único canal.
-- **Un defecto cazado al revisar el dibujo, no el HTML.** Las etiquetas del eje iban dentro del SVG, que se estira
-  con `preserveAspectRatio="none"` para llenar el ancho: la letra salía deformada. Se movieron al HTML, donde
-  `space-between` las alinea igual porque los índices repartidos caen en fracciones iguales (0, 1/3, 2/3, 1).
-- **Paleta.** Se estrena `--chart-1..5` en `:root` y en el tema oscuro, reutilizando los tonos que ya existían
-  (`accent`, `teal`, `orange`, `success`, `warning`): no se inventó ningún color y la prueba de diseño, que prohíbe
-  hex fuera de `:root`, sigue en verde.
-- **Verificado aquí:** `pytest` Web **378/378** (10 pruebas nuevas de `test_graficos_svg.py` y el panel reescrito),
-  `ramplint` (33 ficheros), la app real con el seed (0 `<progress>` en Inicio, 2 áreas y 1 dona, 17 SVG y **ninguno
-  mal formado** al parsearlos), y el dibujo revisado rasterizando los propios SVG con Pillow: el área con su curva y
-  el relleno, y la dona con sus seis porciones desde las 12 en punto. **No verificado:** un navegador de verdad (no
-  hay ninguno disponible en este entorno: la descarga de Chromium está bloqueada) ni el ejecutable de Windows.
-
-## Auditoría de DShalev contra Android sobre la app en marcha (2026-11-24)
-
-- **Objetivo:** el propietario informó que en su PC el escritorio no tenía módulos, gráficos, iconos, listas ni
-  tablas «del mismo tipo» que Android. Se levantó DShalev real (`0.0.0.0:47812`) con una copia del seed de
-  depuración y se recorrieron los cinco ejes sobre lo que sirve el servidor, no sobre el código.
-- **Lo que sí coincide.** Módulos: los tres de `Modulo.kt` con sus textos y las tres reglas (VENTAS arrastra
-  INVENTARIO, desmarcar INVENTARIO desmarca VENTAS, nunca cero), persistidos en `app_meta`; el rail pasó de 14 a 12
-  enlaces con solo Servicios activo. Iconos: los mismos símbolos Material del rail y del panel. Listas y tablas:
-  rankings en `<ol>` y tablas de inventario, ventas y reportes, con el mismo orden y desempate que Android.
-  Gráficos: existen los cinco del panel (ventas por día, ganancia, inventario por categoría, métodos y rankings) y
-  el dato coincide con Android.
-- **Defecto propio encontrado y corregido (color).** La barra de costo de «Ganancia bruta» usaba el tono suave del
-  acento sobre superficie blanca: quedaba casi invisible, así que en pantalla parecía que solo había una serie. Ahora
-  usa el tono de texto atenuado y la leyenda dice «Barra gris», con prueba que impide volver al tono invisible.
-- **Divergencia real encontrada y corregida (módulos).** Con Ventas e Inventario apagados el panel seguía mostrando
-  «Artículos activos» y «Stock por revisar». Android no: `InicioScreen.kt:417` condiciona las alertas a
-  `permisos.verInventario`. Las dos tarjetas quedan ahora dentro de `ver_inventario`, y una prueba comprueba que al
-  reactivar el módulo vuelven los datos (nada se borra).
-- **Diferencia de forma, no corregida.** El escritorio dibuja barras `<progress>` donde Android e iOS dibujan área y
-  donut. Viene de no meter SVG ni canvas en el ejecutable portable; se documenta en §5.6 y queda a decisión del
-  propietario.
-- **La causa más probable de lo que ve el propietario en su PC:** las releases `v1.0` y `v1.0.1` publican **solo el
-  APK**; no hay `DShalev.exe` adjunto en ninguna. El ejecutable se construye en cada push a `main` pero queda como
-  artefacto del workflow (`DShalev-Windows-x64`, 20 MB, caduca a los 14 días) y, si se descargó antes de este cierre,
-  no incluye los gráficos nuevos. `MANUAL_USUARIO.pdf` sí se actualiza en el repositorio, y eso puede dar la
-  impresión de que el ejecutable también.
-- **Verificado aquí:** `pytest` Web **370/370**, `ramplint` (33 ficheros) y la app real servida en local con el seed:
-  rail de 12 enlaces con solo Servicios, alertas ausentes en ese estado, 27 barras en el panel con los tres módulos, y
-  el CSS de la barra de costo comprobado por HTTP. **No verificado:** el `DShalev.exe` de Windows (no hay Windows
-  aquí) y nada visual en un navegador de verdad: solo el HTML y el CSS servidos.
-
-
-## Cierre de las tres decisiones aprobadas: transferencia, recorridos y gráficos de Inicio (2026-11-24)
-
-- **Objetivo:** aplicar las tres decisiones que el usuario aprobó tras la auditoría de §5, sin declarar verificado
-  nada que no lo esté. Lo que no se puede compilar aquí (Swift y Kotlin) queda a la espera del CI.
-- **1) Número de transferencia unificado en 6–30.** La regla es la misma en las tres plataformas:
-  `^[A-Za-z0-9-]{6,30}$`, admite guiones (los bancos los usan), y se guarda en **mayúsculas**.
-  `Validadores.kt` (Android), `Domain.validTransactionNumber` (iOS) y `licencia/solicitud.py` (DShalev) la aplican; el
-  lector tolerante del SMS de Android acepta también el guion, y el campo de venta de Android ya no lo borra al
-  teclear. Los mensajes de error y el `pattern` del formulario web dicen lo mismo. Diez pruebas en
-  `test_licencia_spvi.py` cubren los bordes (5 y 31 caracteres, guion, minúsculas, espacios).
-- **2) Recorridos guiados: se mantiene la cobertura propia, no se copian las 51 claves.** DShalev pasó de 6 a 11
-  recorridos (añade turnos, clientes, módulos, respaldo y licencia, con sus anclas reales). iOS se midió con
-  `tools/verificacion/recorridos_ios.py` y el resultado fue malo: 47 pasos declarados en 13 recorridos con 8 anclas,
-  porque el modelo salta en silencio los pasos sin ancla y el recorrido abría vacío. Se anclaron 36 pasos en 9
-  recorridos y se retiraron los cuatro recorridos de ventana que iOS no tiene (turno, ajuste de precio, ficha de
-  cliente, exportar). El script queda en el repositorio y falla si vuelve a aparecer un paso huérfano.
-- **3) DShalev estrena el área de ganancia y el donut de Inicio.** La decisión aprobada permitía dejarlos fuera; al
-  revisarlo, los datos ya estaban (`items.cost_cents` y `sale_lines`), así que se añaden sin tablas nuevas: área de dos
-  series (venta del día y su costo) y reparto de existencias por categoría valorado al costo, dibujado con barras de
-  reparto en lugar de SVG (el escritorio no usa SVG ni canvas en sus gráficos y el color nunca es el único canal: cada
-  barra lleva su `aria-label`). Ninguno de los dos aparece en las salidas para clientes.
-- **Verificado aquí:** `pytest` de Web **368/368**, `ramplint` (33 ficheros), `npm test` **6/6**,
-  `tools/verificacion/recorridos_ios.py` con 9 recorridos y 36 pasos sin huérfanos, y los diez casos de
-  `test_licencia_spvi.py`. El `MANUAL_USUARIO.pdf` se regeneró con `tools/manual/generar_pdf.py` (33 páginas,
-  5.41 MB) y se comprobó su texto con PyMuPDF. **Verificado en CI:** pendiente de esta tanda. **No verificado:** nada
-  de Swift ni de Kotlin se compila en este entorno (sin Xcode ni Gradle), y los gráficos nuevos no se han visto en un
-  navegador real: solo se comprobó el HTML servido y sus pruebas.
-
-## Ordenación, exportación PDF/PNG, recorridos y rankings de Inicio (2026-11-24)
-
-- **Objetivo:** seguir cerrando `docs/PARIDAD_ANDROID.md` §5 por los huecos que no dependen de una decisión de
-  producto, y dejar el seed de depuración al día con todo lo añadido en la 1.0.9.
-- **Ordenación en DShalev.** `dshalev/orden.py` reproduce los cuatro modos de `ModoOrden`
-  (`CRONOLOGICO → ALFABETICO → IMPORTE_DESC → IMPORTE_ASC`) en Inventario, Servicios, Ventas y Clientes. El modo llega
-  por la URL y **se revalida en el servidor**: un valor desconocido cae en cronológico, nunca en un `ORDER BY`
-  construido con texto del cliente. El enlace «Ordenar: …» conserva los filtros activos, y el desempate es siempre
-  alfabético para que la lista no baile entre dos recargas.
-- **Exportación PDF y PNG de la lista de precios y las tarjetas.** `dshalev/exportacion.py` (PDF 1.4 escrito a mano,
-  Helvetica, Latin-1 directo) y `dshalev/png.py` (codificador PNG con `zlib` y una fuente de glifos 5×7). Se hizo así
-  para **no añadir `reportlab` ni `Pillow`** al ejecutable portable: son 32 MB de dependencias por cuatro páginas de
-  PDF. Rutas: `/inventario/lista-precios.pdf`, `/inventario/tarjetas.pdf` y `/inventario/tarjetas.png` (ZIP con un PNG
-  de 1080×1080 por artículo y un `LEEME.txt`). La vista HTML imprimible se movió a `/inventario/tarjetas/imprimir`,
-  porque `/inventario/tarjetas.pdf` había sido hasta ahora el HTML y FastAPI resuelve por orden de registro.
-- **Rankings de Inicio en DShalev.** `top_items`, `slow_items` y `profit_items` (LIMIT 3, empate por nombre con
-  `COLLATE NOCASE`) y tres paneles: más vendido, «Top 3 lento movimiento» y «Top 3 rentabilidad». La rentabilidad usa
-  precio − costo y **no** existencias; las ventas anuladas no entran en ninguno de los tres.
-- **Corrección en iOS: el ranking de locales.** `localesDelPeriodo` ordenaba por ganancia, mientras Android
-  (`Estadisticas.topPersonas`) ordena **por importe** y usa la ganancia solo como subtítulo. Además agrupaba por el
-  nombre exacto, así que dos grafías del mismo local producían dos filas que el `ForEach` colapsaba después por
-  `PersonRank.id`, perdiendo las ventas de una de ellas en el total. Ahora agrupa por nombre normalizado y ordena por
-  importe con desempate alfabético.
-- **Recorridos guiados en iOS (9 recorridos y 36 pasos, todos anclados).** `iOS/Sources/Domain/Recorridos.swift` y
-  `iOS/Sources/Design/CoachMarks.swift`: cada vista publica sus anclas y el modelo salta los pasos sin ancla visible.
-  Ese salto es silencioso, así que se añadió `tools/verificacion/recorridos_ios.py`, que compara los pasos con los
-  `.recorridoObjetivo` y falla si uno queda huérfano. Al medirlo, 47 pasos de 13 recorridos daban solo 8 anclados:
-  la mayoría de recorridos abría vacía. Se anclaron 36 pasos en 9 recorridos y se retiraron cuatro recorridos de
-  ventana que iOS no tiene como pantalla propia (turno, ajuste de precio, ficha de cliente, exportar). Estado en `UserDefaults` con la convención `<clave>_tour_shown`. Como iOS no tiene
-  Escape, el globo se cierra con el gesto de dos dedos hacia abajo y con la acción de VoiceOver; `onExitCommand` no
-  compila en iOS y el CI lo cazó.
-- **Errores propios que cazó el CI (iOS).** `Recorridos.swift` no estaba registrado en el target (`cannot find type
-  'RecorridoPantalla' in scope`): el target de la app compila las fuentes del dominio directamente, no enlaza el
-  paquete. Después, `recorridos` se declaró antes de propiedades sin valor por defecto (**en Swift los parámetros con
-  `default` van al final del struct**) y `onExitCommand` resultó ser de macOS/tvOS. Los tres fallos eran de
-  compilación, no de lógica: sin Xcode aquí, solo se ven en el CI.
-- **Seed de depuración al día.** El sembrador de escritorio estrena módulos, los once recorridos marcados como vistos,
-  `schema_version` y dos preajustes; el de Android, preferencias del negocio (`PreferenciasDto` con los tres módulos)
-  y dos preajustes con sus productos; `Sembrador.kt` escribe la fila de `configuracion_negocio` que antes faltaba. El
-  seed de iOS tenía la **forma equivocada** del modelo y se reescribió contra `AppData`: `settings.profile` en lugar de
-  claves sueltas, `locations` sin `id` inventado (la identidad es el nombre), líneas de venta con
-  `sourceID`/`kind`/`unitCostCents`, métodos `Efectivo`/`Transferencia`, movimientos `Entrada`/`Salida`, servicios con
-  `type`/`description` y `uses`. Tal como estaba, no habría cargado.
-- **Verificado aquí:** `pytest` de Web **353/353**, `ramplint` en 32 ficheros y `npm test` **6/6**; el seed nuevo se
-  migró a v11 en una copia desechable y las 16 rutas principales respondieron 200. Los PDF se abrieron con PyMuPDF y
-  el PNG se revisó a ojo. **No verificado:** nada visual en navegador, ni una sola compilación de iOS en este
-  entorno; el seed de Android y el de iOS se validaron por su forma JSON/SQL, no ejecutándolos en un emulador.
-
-## Módulos, recorridos, salidas para clientes y gráficos de Reportes en DShalev (2026-11-24)
-
-- **Objetivo:** cerrar los cuatro huecos que `docs/PARIDAD_ANDROID.md` §5 dejó abiertos para DShalev, más el ranking de
-  empleados de iOS, sin copiar ningún defecto de la referencia Android.
-- **Módulos del negocio.** DShalev no tenía el concepto de módulo: su rail mostraba siempre las 14 secciones. Nuevo
-  `dshalev/modulos.py` con las tres claves de `Modulo.kt` y sus textos, las tres reglas de Android (al menos uno
-  activo —vacío significa todos—, VENTAS arrastra INVENTARIO, desmarcar INVENTARIO desmarca VENTAS) y persistencia en
-  `app_meta` para que viaje en el respaldo. Página `/modulos` y `base.html` pintando el rail desde `nav.*`. Ocultar
-  una sección **no** borra sus datos (`test_hiding_a_module_does_not_delete_its_data`).
-- **Recorridos guiados (11 de 51).** `dshalev/recorridos.py` y `static/recorrido.js`: coach mark con los textos de
-  Android adaptados al navegador («Pulsa» en lugar de «Toca»), límites de 28/120 caracteres aplicados al construir, salto de los pasos cuyo objetivo no está en la
-  página, cierre con Escape o «Saltar» y estado `<clave>_tour_shown` en `app_meta` (misma convención que
-  `OnboardingPreferences.kt:65`). Se repiten a mano desde `/ayuda` y `/recorrido/<clave>`. En Ventas solo se ofrece
-  con un turno abierto, porque sin turno no se puede vender.
-- **Salidas para clientes.** `dshalev/catalogo_cliente.py` genera la lista de precios y las tarjetas, con la regla de
-  Android de **no incluir nunca costo ni existencias** y el mismo orden por *casefold* de categoría y nombre (el
-  vector real de Android pone `Agua` antes que `Refresco`).
-- **Gráficos de Reportes.** Barras por día del período y reparto por forma de pago, con `progress` y `aria-label` por
-  barra; sin SVG, sin canvas y sin usar el color como único canal. Al escribir las pruebas apareció un fallo real:
-  `max(1, *[])` rompía Reportes cuando el período no tenía ventas.
-- **iOS: ranking de empleados.** `empleadosDelPeriodo` y el acordeón «Empleado» con la misma métrica que
-  `Estadisticas.topEmpleados` (importe vendido, empate alfabético). Leído de `store.data.sales`, porque
-  `periodSales` filtra por local y habría dejado una sola fila.
-- **Errores propios que cazaron las pruebas nuevas:** un `id` de objetivo dentro de un bloque `{% if %}` que solo
-  existe con artículos (el `id` se movió al contenedor); un paso de «filtro» de Inventario que en el escritorio no
-  existe (se eliminó el paso en vez de fingir un control); y tres radios CSS en `px` y una sombra en `rgba` que
-  rompían la guía de diseño (`test_diseno_guia.py`), ahora con tokens.
-- **Verificado aquí:** `pytest` de Web **324/324** (33 pruebas nuevas), `ramplint` en las 32 plantillas, `npm test`
-  del punto de venta **6/6** y la sintaxis de `recorrido.js` con `node`.
-- **No verificado:** los recorridos y los gráficos de DShalev no se han abierto en un navegador real; el ranking de
-  empleados de iOS solo lo valida la compilación del CI (no hay Xcode en este entorno).
-
-## Cierre de las carencias de §5: carné, ordenación, gráficos y preajustes (2026-11-24)
-
-- **Objetivo:** corregir lo que §5 marcó como defecto o carencia con solución clara, dejando documentado lo que
-  sigue siendo decisión de producto. Auditoría en `docs/PARIDAD_ANDROID.md` §5.
-- **Carné cubano (defecto, no carencia).** `validCI` de iOS aceptaba **5–20 alfanuméricos** en el perfil y en toda la
-  solicitud de licencia (`License.swift:516`), mientras Android (`Validators.carneCubano`) y DShalev
-  (`validar_carne_cubano`) exigen **11 dígitos con fecha real y no futura**. Ahora las tres usan la misma regla
-  (día/mes reales, siglo por el 7.º dígito: 9 → 1800, 0–5 → 1900, 6–8 → 2000). Añadida `fechaCarne` y actualizados
-  el placeholder, el teclado y el mensaje de error de `LicenseView` y `SettingsView`.
-- **Filtro de entrada del carné.** `ShalevInputFilter.ci` de iOS aceptaba letras y 20 caracteres; ahora solo dígitos,
-  máximo 11 y rechazo progresivo de mes/día imposibles (`fechaParcialCarne`, igual que `FiltroEntrada.CARNE`). Se
-  aplica de verdad en los dos formularios (antes el filtro no se usaba en ninguna vista), y el teléfono usa `.phone`.
-- **Ordenación de listas.** `ModoOrden` con el ciclo de cuatro modos de Android (recientes → A–Z → mayor → menor) y
-  orden **estable** en Inventario y Servicios de iOS. DShalev mantiene búsqueda simple: se documenta como diferencia.
-- **Gráficos de Inicio (iOS).** Añadidos el **área de dos series** venta/costo, el **donut de métodos de pago**, el
-  **donut de existencias por categoría** (valor al costo) y las listas que faltaban: servicios más y menos vendidos,
-  clientes y **ventas por local** (con ganancia, como 1.0.7). `ShalevDonutChart` usa la paleta `L_CHART`/`D_CHART`
-  de Android (mismos seis colores y mismo orden) y expone una descripción textual a VoiceOver.
-- **Hallazgo al probar el ranking de locales:** `periodSales` se limita al local activo, así que un ranking por local
-  habría tenido una sola fila. Se añadió `ventasDeTodosLosLocales`, con el mismo filtro temporal y de permisos.
-- **DShalev: preajustes de precios (carencia funcional).** Android los aplica al cobrar; el escritorio solo los
-  reenviaba al teléfono. Nuevo módulo `dshalev/preajustes.py` (aritmética en puntos básicos, una sola condición por
-  preajuste, suma de preajustes coincidentes), rutas `/herramientas/precios` (alta y pausa) y plantilla. El esquema
-  pasa a la versión 11 con `volume_minimum` y `customer_type`; `minimum_cents` se conserva solo para respaldos viejos.
-  El escritorio **edita** los preajustes, no recalcula precios de venta por su cuenta: eso lo dice la propia página.
-- **Fallo de Windows que no era mío y se arregló igual:** el job «DShalev Windows portable» llevaba dos commits
-  fallando en el paso de `pytest`, pero sus registros no se pueden descargar desde este entorno. Se hizo que el job
-  publique cada prueba fallida como anotación (`::error file=…`) con las primeras líneas del mensaje, y con eso el
-  diagnóstico fue inmediato: las pruebas de licencia aislaban `XDG_DATA_HOME`, que solo existe en Unix, así que en
-  Windows el «ancla» se leía del `LOCALAPPDATA` real del usuario y la activación fallaba. Ahora se aíslan las dos
-  variables y el recorrido completo de activación pasa también en Windows.
-- **Errores de compilación que cazó el CI y se corrigieron:** `PersonRank.profit` es opcional y la ordenación no lo
-  desenvolvía; `personAccordion` capturaba un cierre no `@escaping`; y una aserción de la prueba del carné estaba
-  invertida (comparaba un nacimiento de 2027 contra una referencia anterior a él).
-- **Verificado aquí:** `pytest` de Web **284/284**, `ramplint` en las 27 plantillas, `npm test` del punto de venta
-  **6/6**, y los vectores del carné con un script equivalente (tres vectores inventados se corrigieron antes de
-  fijarlos: `99022912345`, `35010112345` y el caso «futuro»). 16 pruebas nuevas en `tests/test_preajustes.py`.
-- **Verificado en CI (run de `5426846`):** Android (JVM, instrumentados compilados, API 26, Lint, Release/R8),
-  iOS (pruebas del dominio + compilación para simulador + IPA sin firma) y DShalev Windows portable (pytest,
-  accesibilidad, punto de venta, EXE y arranque del EXE). Los tests instrumentados de Android siguen en *skipped*.
-- **No verificado:** los gráficos y el filtro nuevo **no** se han visto en un simulador ni en un iPhone real: es la
-  primera revisión manual pendiente. Tampoco se probó el EXE de Windows a mano (solo `/healthz` y la pantalla inicial).
-
-## Auditoría de ejes transversales: módulos, iconos, recorridos, listas, entrada y gráficos (2026-11-24)
-
-- **Objetivo:** comprobar, además de la paridad funcional de §1, que iOS y DShalev tienen los mismos **módulos**,
-  **iconos**, **recorridos guiados**, **listas**, **prevención de errores de entrada** y **gráficos** que Android.
-  Matriz completa, con evidencia archivo+símbolo y recuentos reproducibles, en `docs/PARIDAD_ANDROID.md` §5.
-- **Método:** lectura dirigida del árbol y conteo de símbolos reales. Sin Gradle, Xcode ni navegador en este
-  entorno: es inventario verificado en código, no una prueba de ejecución.
-- **Módulos:** los tres (`VENTAS`, `INVENTARIO`, `SERVICIOS`) coinciden en nombre, textos y regla de arrastre
-  (`Modulo.alternar` / `toggleSales`) en Android e iOS, y ocultan pestañas de la misma forma. DShalev **no tiene
-  concepto de módulo**: su rail (`base.html:18-31`, 14 enlaces) muestra todo siempre. Diferencia de producto
-  pendiente de decisión, no defecto.
-- **Iconos:** los 6 de navegación son el **mismo trazado** en las tres plataformas (el `path` de
-  `ShalevHome.imageset/icon.svg` es idéntico al de `base.html:18`). La densidad difiere: Android tiene 184
-  `ImageVector` propios, iOS 7 `imageset` + 32 símbolos SF, DShalev 14 SVG en línea.
-- **Recorridos (la carencia mayor):** Android tiene **51** `Recorrido` con **127** claves de objetivo (pestañas,
-  formularios y ventanas emergentes) y persistencia `*_tour_shown`. **iOS y DShalev no tienen ninguno**; solo
-  conservan el asistente inicial (7 y 0 pasos) y un manual de lectura (`HelpTopic` ×13 en iOS, `/ayuda` en web).
-- **Listas:** búsqueda, filtro y selección múltiple están en las tres. Falta la **ordenación cíclica de 4 modos**
-  (`ModoOrden`: cronológico, alfabético, importe ↑, importe ↓) en iOS y DShalev, y en DShalev la exportación de
-  inventario a PDF/PNG/tarjetas (solo existe `/inventario.xlsx`).
-- **Prevención de entrada:** Android centraliza teclado + máximo + filtro + rechazo progresivo en `FiltrosEntrada`
-  (incluida `fechaParcialCarne`). **Hallazgo:** iOS valida el carné de identidad del perfil con
-  `validCI` = **5–20 alfanuméricos** (`License.swift:878`, usado en `SettingsView.swift:353`), mientras la licencia
-  y DShalev (`validar_carne_cubano`) exigen **11 dígitos con fecha real no futura**. Discrepancia menor: el nº de
-  transferencia es 4–30 en Android/DShalev y 6–30 en iOS.
-- **Gráficos:** iOS usa Swift Charts para barras de ventas e inventario por tipo, pero **no tiene** el donut de
-  categorías, el donut de métodos de pago ni el **área de dos series** (venta vs costo) de Android, y le faltan
-  **5 de las 8 listas de ranking** (servicios, empleados, clientes y **locales**, añadidas en 1.0.6–1.0.7).
-  DShalev solo tiene barras `<progress>` de ventas por día.
-- **Alcance:** no se cambió código en esta auditoría. Las correcciones dependen de una decisión del propietario,
-  porque varias carencias son diferencias de producto (DShalev sin módulos, iOS con perspectiva de app personal).
-- **Verificado aquí:** `pytest` de Web **267/267** tras el cambio (solo documentación).
-
-## Verificación de paridad Android → iOS/DShalev tras PR #153 (2026-11-24)
-
-- **Objetivo:** Comprobar que lo entregado en el PR #153 (T1–T5) está igual en IShalev y DShalev, corrigiendo
-  solo lo que es defecto y documentando lo que es diferencia legítima de plataforma. Matriz completa en
-  `docs/PARIDAD_ANDROID.md` §4.
-- **Hallazgo principal — el canje estaba inerte en las tres plataformas:** el contrato del directorio admite
-  `canje: { endpoint_base, app_ids }` y claves `uso == "canje"`, pero ningún directorio del repo los publicaba y
-  **nadie ejecutaba la carga del directorio al arrancar** (`TrustDirectoryManager.loadEffective` / `gestor.inicializar`
-  existían sin llamadas). Por eso `effectiveDirectory` quedaba vacío y APK, IPA y DShalev mostraban «Aún no disponible
-  en esta edición» aunque el build tuviera `CANJE_HABILITADO=true`.
-  - Android: `ShalevApplication.onCreate` fija `TrustDirectoryManager.cacheFile` (`filesDir/licencia/directorio.json`),
-    llama a `loadEffective()` y actualiza en un hilo daemon `directorio-confianza`.
-  - iOS: `IShalevApp.init` fija `TrustDirectoryManager.shared.cacheURL` (Application Support/Shalev/directorio.json),
-    llama a `loadEffective()` y actualiza en `Task.detached(priority: .utility)`, **antes** de construir `GLLicenseManager`.
-  - DShalev: `create_app.lifespan` llama a `_cargar_directorio_confianza()`, que construye `GestorDirectorio` con
-    caché junto a la base de datos y registra el resultado con `config_licencia.registrar_directorio_efectivo`.
-    Falla cerrado: si el bootstrap no verifica, se sirve el panel con la configuración fija del build, sin canje.
-- **Regla única de apertura del canje:** `RedeemContract.canjeActivo(...)` (Android), `RedeemClient.make(...)` (iOS) y
-  `ConfiguracionLicencia.comercial_habilitada` (DShalev) exigen lo mismo: build habilitado, `appId` del producto, base
-  HTTPS y al menos una clave vigente de `uso == "canje"`. Antes la pantalla Android y el repositorio tenían copias
-  distintas de la regla, e iOS la recalculaba en `LicenseView.isCanjeActive` con `CANJE_HABILITADO` por defecto `true`.
-- **Defecto corregido en Android:** `LicenciaRepositoryImpl.redeemClientLocked()` memorizaba el `RedeemClient` incluso
-  cuando estaba cerrado, así que una actualización del directorio no abría el canje hasta reiniciar; ahora solo se
-  memoriza si `canjeActivo`.
-- **C1 (GSM-7) seguía abierto en la referencia:** Android emitía `Carné de identidad:`, `Teléfono:` y `Amplía:`, que
-  fuerzan UCS-2 y multiplican las partes del SMS (la solución estaba documentada en `PARIDAD_ANDROID` §3.4 y aplicada
-  en DShalev con `normalizar_gsm7`). Se alineó `SolicitudCifrada.solicitud/ampliacion/recuperacion` a `Carne de
-  identidad`, `Telefono` y `Amplia`, con `LicenseFlowTest` (líneas 59-60 y 253) actualizado. El sobre `SPVIR1:` no cambia.
-- **Panel de pago de DShalev:** la tarjeta «Cómo pagar» no mostraba importe; se añadió `importe_pagar` calculado con
-  las tarifas canónicas (`app._importe_pagar` → `calcular_precio` / `calcular_precio_ampliacion`), un único helper
-  para GET y POST. La advertencia `FRASE_PAGA_SOLO`, que era un literal de la plantilla y desaparecía sin métodos de
-  cobro configurados, ahora se muestra siempre desde la constante; el script del desglose sincroniza el importe.
-- **Firmas históricas (riesgo D2 que abrió esta carga):** las claves fijadas del build son seis (la vigente y cinco
-  rotaciones que siguen validando licencias ya emitidas), pero el directorio solo publicaba una. Como el directorio
-  efectivo es autoritativo, cargarlo habría invalidado las licencias antiguas al siguiente arranque. El vector publica
-  ahora las cinco históricas con `estado: "retirada"` y `hasta` = fecha de retirada: validan lo emitido dentro de su
-  intervalo (6 claves) y no sirven para emitir después (1 clave). Pruebas: `LicenseTrustTest`
-  (`unDirectorioEfectivoNoPierdeLasFirmasHistoricasDentroDeSuIntervalo`), `LicenseContractTests` y las de DShalev.
-- **Raíces de compilación vacías (D3):** siguen vacías a propósito; `verificar_raices_release.py` es quien falla en
-  release. Sin raíces el bootstrap no verifica y `effectiveDirectory` queda en `null`: la app degrada a las claves
-  fijadas (sin rotación dinámica ni canje), no se rompe.
-- **Directorio de prueba con canje:** `tools/licencia/generar_vectores_directorio.py` firma ahora `gl-redeem-vector`
-  (P-256 determinista, escalar `0x43…`) y el bloque `canje` con base `https://gl-redeem.example.test` y los `app_ids`
-  `SHALEV-ANDROID`, `SHALEV-IOS`, `DSHALEV`. Regenerados `docs/vectores/directorio-v1.json` y los tres
-  `directorio-bootstrap.json`. Es material de prueba: la base no es producción y GL conserva la clave privada.
-- **Efecto asumido:** al publicar claves de canje, DShalev autoriza solo esos `kid`; `gl-sign-vigente` deja de valer
-  como kid de canje. Se actualizaron `test_licencia_directorio` y `test_licencia_cliente` en lugar de relajar la regla.
-- **Pruebas nuevas:** `test_licencia_config.test_registrar_directorio_efectivo_habilita_la_configuracion_del_directorio`,
-  `RedeemContractTest.canjeSeCierraSiFaltaBaseHttpsOClaveDeCanje`,
-  `LicenseContractTests.testRedeemClientStaysClosedWithoutBuildFlagDirectoryBaseOrRedeemKey`,
-  `testEndpointBaseDropsTrailingSlashesWithoutBreakingTheScheme`, `testBootstrapDirectoryNowPublishesRedeemBaseAndAppIDs`,
-  `LicenseTrustTest.unDirectorioEfectivoNoPierdeLasFirmasHistoricasDentroDeSuIntervalo`,
-  `test_app.test_el_arranque_registra_el_directorio_de_confianza` y la comprobación del importe en
-  `test_licencia_pago.test_tarjeta_pago_en_solicitar_web`.
-- **Verificado en local:** Web `pytest` 267/267, `tools/verificacion` 31/31, `botones.py` sin incumplimientos y
-  `ramplint` sin hallazgos (26 plantillas);
-  parseo de los cuatro directorios con el parser real de DShalev (seq 1, 8 claves, base y appIds correctos, y las
-  firmas históricas cubriendo su intervalo).
-- **Verificado en CI (commit `fe3d75a`):** `CI` en verde — `API mínima 26`, `Permisos del manifiesto fusionado`,
-  `Lint (baseline)`, `Tests JVM y compilación de instrumentados` y `Release (R8) y APK debug` en `success`;
-  `Compilación iOS de IShalev` en verde desde `bb7cab3` (pruebas del dominio, app, IPA y simulador). Los
-  instrumentados siguen en `skipped` en el runner. **No verificado:** canje real contra GL, DPAPI/EXE en Windows
-  físico y firma con credenciales de Apple (los pasos de firma se omiten sin ellas).
-- **Defectos que solo aparecieron al compilar** (la revisión estática no los veía):
-  - `VerificadorPermisoSecundariaTest` trataba `DeviceIdProvider` como interfaz, pero es una clase con `Context`
-    inyectado; la prueba pasa un `ContextWrapper(null)` porque solo consume el `deviceId` sobrescrito.
-  - `org.json` del `android.jar` de pruebas unitarias es un **stub** (`unitTests.isReturnDefaultValues`): las
-    pruebas de anclaje devolvían `null` y fallaban por NPE. Se añadió `org.json:json` como `testImplementation` de
-    `:data` (no entra en el APK).
-  - `verificarAnclajeCanje` exigía siempre una capa interna `{license, sig}` y el sobre del canje llega tal cual
-    (`{v, alg, kid, license, sig}`). Ahora elige la capa que trae contenido **y** firma; si ninguna, falla por
-    firma ausente en vez de por NPE. Este era un defecto real de la corrección D1, no de la prueba.
-
-## Encargo complementario: ventana de 7 días, instrucciones de pago, transferencia y canje habilitado (2026-11-22, versión de trabajo 1.0.9)
-
-- **Objetivo:** Cumplir el encargo complementario en las tres plataformas (Android, iOS y DShalev):
-  1. **Ventana de 7 días:** Ampliación de la ventana de validez de solicitudes de 72 h a 7 días. Constante exacta `AVISO_FRESCURA` (`"Vale 7 dias: enviala y paga cuanto antes; si pasa ese tiempo, genera otra solicitud."`) en juego básico GSM-7 de 7 bits, unificada en `MensajesLicencia` (Android), `GLLicenseMessage` (iOS) y `solicitud.py` (DShalev) para solicitud inicial, ampliación y recuperación.
-  2. **Instrucciones de pago en la app:** Fuente única de métodos de cobro por plataforma (`PaymentInstructions` en Android e iOS, `pago.py` en DShalev) con advertencia de no exponer datos bancarios reales en repositorios públicos. Tarjeta «Cómo pagar» antes del botón de envío con desglose dinámico de precio según plan y secundarias (o diferencia al ampliar; oculta en recuperación) y advertencia obligatoria: *«Paga solo a los datos que muestra esta pantalla»*.
-  3. **N.º de transferencia opcional y pegado:** Campo opcional de transferencia bancaria (`^[A-Za-z0-9-]{4,30}$`) con botón de pegado y extracción automática de referencia. Incluido en el texto visible del mensaje como `"Transferencia: <tx>"` antes del aviso de frescura. Modelado en `RequestPayload` v=2 manteniendo la bandera de seguridad `ENVIAR_TX_EN_SOLICITUD = false` para no filtrar datos en el payload cifrado `SPVIR1:`.
-  4. **Canje por código comercial habilitado en Android e iOS:**
-     - Configuración: `CANJE_APP_ID="SHALEV-ANDROID"` y `CANJE_HABILITADO=true` en Android; `CANJE_APP_ID="SHALEV-IOS"` y `CANJE_HABILITADO=true` en iOS; `DSHALEV` en DShalev. En flavors derivados permanece en false y con app ID vacía.
-     - Verificación estricta: solo acepta claves del directorio con `uso == "canje"` y `kid` exacto; tipo de licencia obligatorio y `expiresAt` obligatorio si tipo != PERPETUA; rechazo de respuestas con `secundarias > 0` (`MAX_SECUNDARIAS = 0`).
-     - Persistencia Keystore/Keychain idéntica a licencias ordinarias; reintento único ante `CLOCK_SKEW` con hora del servidor y nuevo nonce/proof; mensajes genéricos de error (*«Código no válido para esta aplicación o ya utilizado»*) y motivo de deshabilitación (*«Aún no disponible en esta edición»*).
-     - Verificación D3 (`verificar_raices_release.py`) actualizada para aceptar `CANJE_APP_ID` en `{"DSHALEV", "SHALEV-ANDROID", "SHALEV-IOS"}`.
-
 ## Miniaturas de tarjetas bancarias redondeadas y visibilidad con teclado (2026-11-18, versión de trabajo 1.0.8)
 
 - **Petición del dueño:** (1) redondear las esquinas de las miniaturas de las tarjetas bancarias, y (2) verificar que las alertas, notificaciones y campos de texto donde se está escribiendo no queden ocultos por el teclado.
 
 ### Miniaturas de tarjetas bancarias con esquinas redondeadas
-- **Antes:** en `PagoElectronicoScreen.kt`, `IconoTarjeta` pintaba el recurso directamente con `ContentScale.Fit` dentro de un cuadro de 40 dp (`ShalevSize.miniatura`) sin recorte. Las miniaturas de BANDEC y BANMET, al ser rectángulos a sangre sin canal alfa, mostraban esquinas en punta de 90°. En iOS (`ShalevBankThumbnail.swift`), la imagen tampoco tenía recorte de esquinas.
+- **Antes:** en `PagoElectronicoScreen.kt`, `IconoTarjeta` pintaba el recurso directamente con `ContentScale.Fit` dentro de un cuadro de 40 dp (`ShalevSize.miniatura`) sin recorte. Las miniaturas de BANDEC y BANMET, al ser rectángulos a sangre sin canal alfa, mostraban esquinas en punta de 90°.
 - **Ahora:**
   - Se añade el token `ShalevRadius.tarjetaBancaria = 6.dp` en `Tokens.kt`.
   - `BancoCubano` (`PagoElectronicoLogic.kt`) expone la propiedad `relacionAspecto: Float` correspondiente a cada recurso (1.77 para BPA, 1.8 para BANDEC, 1.0 para BANMET).
   - En `PagoElectronicoScreen.kt`, `IconoTarjeta` encaja la imagen con su `aspectRatio` y aplica `.clip(RoundedCornerShape(ShalevRadius.tarjetaBancaria))` centrada en el cuadro de 40 dp. Así las esquinas de cada tarjeta quedan suavemente redondeadas, simulando una tarjeta real.
-  - En iOS (`BankThumbnail.swift`), `ShalevBankThumbnail` incorpora `.clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))`.
   - Pruebas: `PagoLogicTest.cadaBancoUsaLaMiniaturaConSuLogo` verifica la relación de aspecto de cada banco.
 
 ### Visibilidad de alertas, notificaciones y campos de texto frente al teclado
@@ -468,11 +96,11 @@
 
 ## Revisión de vinculación y sincronización por red local y móvil (2026-11-15)
 
-- **Hallazgo de código:** la selección anterior de direcciones separaba IPv4 «privadas» y demás, sin distinguir la interfaz. Una IP celular `10.x` podía adelantarse a la dirección de la Wi-Fi/zona Wi-Fi; ahora Android e iOS priorizan interfaces Wi-Fi/hotspot/Ethernet y dejan las IPv4 privadas/CGNAT celulares al final. El QR limita a 32 direcciones IPv4 numéricas y rechaza hostnames, loopback, link-local, multicast y listas duplicadas.
-- **Recuperación:** Android ahora inicia el mismo bucle único de reintento también cuando falla la primera apertura de una sesión ya vinculada, y cuando una petición cierra la sesión vigente; conserva el backoff de 5–60 s y lo cancela al desvincular. Si ya se guardó el vínculo pero falta la descarga inicial, Android e iOS reintentan completar ese catálogo; la sincronización ordinaria sigue siendo manual. iOS inicia el primer ping al terminar la petición fallida, sin competir con ella.
+- **Hallazgo de código:** la selección anterior de direcciones separaba IPv4 «privadas» y demás, sin distinguir la interfaz. Una IP celular `10.x` podía adelantarse a la dirección de la Wi-Fi/zona Wi-Fi; ahora Android prioriza interfaces Wi-Fi/hotspot/Ethernet y dejan las IPv4 privadas/CGNAT celulares al final. El QR limita a 32 direcciones IPv4 numéricas y rechaza hostnames, loopback, link-local, multicast y listas duplicadas.
+- **Recuperación:** Android ahora inicia el mismo bucle único de reintento también cuando falla la primera apertura de una sesión ya vinculada, y cuando una petición cierra la sesión vigente; conserva el backoff de 5–60 s y lo cancela al desvincular. Si ya se guardó el vínculo pero falta la descarga inicial, Android reintenta completar ese catálogo; la sincronización ordinaria sigue siendo manual.
 - **Alcance móvil:** esto mejora la elección de ruta y la recuperación, pero no atraviesa CGNAT ni filtros de operadora. El vínculo inicial por datos móviles requiere una ruta entrante real; si no existe, usa la misma Wi-Fi/zona Wi-Fi o una build Android con el relé HTTPS aprobado. No se habilitaron permisos ni relé nuevo. La falla con un operador concreto no se reprodujo, así que su causa queda sin confirmar.
-- **Documentación y pruebas manuales:** se aclara el límite en ayuda, errores, manual, README y seguridad, y se añaden casos para misma Wi-Fi, zona Wi-Fi, datos móviles y recuperación a `PRUEBAS_DISPOSITIVO.md`. Se regeneró `MANUAL_USUARIO.pdf` desde el Markdown (32 páginas, 7 diagramas vectoriales). Las capturas Roborazzi de Apps vinculadas/Ayuda y la revisión visual/TalkBack quedan pendientes por falta de Android SDK.
-- **Pruebas automatizadas añadidas:** selección IPv4, validación del QR y backoff de reintento para Android e iOS. En esta revisión **no se ejecutaron** tests ni compilaciones: este contenedor no tiene JDK/Android SDK ni Swift/Xcode; tampoco se probó con teléfonos u operadoras reales. Estado y siguientes pasos en `docs/VERIFICACION.md`.
+- **Documentación y pruebas manuales:** se aclara el límite en ayuda, errores, manual, README y seguridad, y se añaden casos para misma Wi-Fi, zona Wi-Fi, datos móviles y recuperación a `PRUEBAS_DISPOSITIVO.md`. El manual Markdown sigue siendo la fuente y el PDF se regenera con `tools/manual/generar_pdf.py` sin versionarse. Las capturas Roborazzi de Apps vinculadas/Ayuda y la revisión visual/TalkBack quedan pendientes por falta de Android SDK.
+- **Pruebas automatizadas añadidas:** selección IPv4, validación del QR y backoff de reintento. En esta revisión **no se ejecutaron** tests ni compilaciones: este contenedor no tiene JDK/Android SDK; tampoco se probó con teléfonos u operadoras reales. Estado y siguientes pasos en `docs/VERIFICACION.md`.
 
 ## Seguir como app secundaria al vencer la prueba (2026-11-15)
 
@@ -590,7 +218,7 @@
 - **Inventario ampliado:** recepciones idempotentes con proveedor/costo/comprobante/motivo/autor; costo promedio ponderado, lotes/caducidades y asignación FEFO contable, devolución al anular y al corregir salidas manuales. Recepciones inmutables; revisiones append-only de ajustes. No se cambia la decisión de venta entera de insumos; recetas/recepciones admiten milésimas. No hay comprobante adjunto ni garantía de lote físico offline.
 - **Calculadora:** la presentación deja de redondear a entero un resultado monetario ya redondeado al centavo por el dominio. Conserva 0.01 USD y fracciones CUP; se añaden regresiones JVM y se mantiene la conversión en ambos sentidos del test UI.
 - **Indicadores:** Ganancia bruta y distribución del inventario por valor al costo CUP; reacción a cambios de catálogo y ventas de servicios.
-- **Room v18:** migración no destructiva 17→18, JSON generado por KSP y pruebas de migración/rollback. Se añade metadato local de migración; no se exporta con el negocio. Sin cambios en Web-Desktop/IShalev, permisos Android, telemetría ni servicios nuevos.
+- **Room v18:** migración no destructiva 17→18, JSON generado por KSP y pruebas de migración/rollback. Se añade metadato local de migración; no se exporta con el negocio. Sin cambios en permisos Android, telemetría ni servicios nuevos.
 - **Cierre de revisión:** costo de receta+adicional fuera de rango se muestra como error de formulario/dominio (sin caer Compose), diferencia y desplazamiento de correcciones comprobados antes de tocar historia; Merma/Consumo no se convierten en entradas. Refrescar Gestión no reescribe el costo de compra en edición y los borradores parciales avisan antes de salir. El borrado total informa si un archivo privado no se pudo eliminar. El cifrador comprueba también la cabecera/tamaño final para no exportar un archivo mayor que el lector admite.
 - **Compatibilidad de tests:** el emulador detectó `NoClassDefFoundError` al mezclar ui 1.7 (BOM 2024.12.01) con ATF/ui-test 1.9.5. Se alinean runtime y tests en Compose 1.8.3 (BOM 2025.06.01), sin retirar comprobaciones de accesibilidad. Se agrupan fallos repetidos para no ocultar regresiones de datos por el límite de anotaciones de GitHub.
 - **Cierre del emulador:** se respeta la protección de respaldo **encendida por defecto** (S-01) y se comprueba el opt-out explícito, el pie fijo del QR, los textos completos de Soporte, el centro real de la cabecera del acordeón, importes parciales válidos al escribir/incorrectos al aplicar y las filas de formato actuales de Registros. No se retiran aserciones de datos ni accesibilidad para ocultar fallos.
@@ -623,36 +251,15 @@
 
 - Se actualizaron las referencias activas al esquema Room v18, la persistencia del periodo de prueba al reinstalar, los límites de apps secundarias y el estado de verificación. Las decisiones P17 frente a `Shalev.txt` se conservaron aquí, con su contexto histórico de 0.14.0.
 - `CAPTURAS.md` ahora refleja las 137 pruebas y los 137 PNG por tema existentes. El PDF de maquetas 0.26.0 no estaba en el checkout; se retiró el generador antiguo, que no tenía consumidores actuales ni podía ensamblar la entrega sin el PDF 0.25.1 externo. Los iconos usados por los diagramas del manual se conservaron en `tools/manual/iconos.json`.
-- Se retiraron el snapshot generado `Web-Desktop/repomix-output.xml` y el informe Arena duplicado; se conserva `RESULTADOS_PRUEBAS_ARENA_2026-11-03.md` como evidencia histórica de pruebas en un teléfono real. No se tocaron las muestras documentales útiles para el OCR de iOS ni las fotos `prod37`–`prod40` del seed.
+- Se retiró el informe Arena duplicado; se conserva `RESULTADOS_PRUEBAS_ARENA_2026-11-03.md` como evidencia histórica de pruebas en un teléfono real. No se tocaron las fotos `prod37`–`prod40` del seed.
 - Se corrigió la descripción del local en el README, el manual y el texto de Ajustes: el catálogo/inventario sí se separa por local; el local delimita los datos del establecimiento, no las ubicaciones internas de cada artículo (como pasillos o estantes). También se actualizaron a cinco los destinos de navegación del Design System y el recuento de ilustraciones (nueve P24 + Servicios P29); `services.svg` está presente en `undraw-svg` 2.0.0.
 - El mapa de navegación estaba generado pero no incluido en el manual: ahora se inserta junto a los otros seis diagramas. También se incorporó al recurso del generador el trazado de la llave inglesa Material «Build», para que el diagrama use el mismo icono que la navegación Android. Se añadió ReportLab a `tools/requirements.txt` y se regeneró el PDF. No se modificó lógica Android: el único cambio de interfaz es el texto de Ajustes → Local; las otras ediciones Android son comentarios y documentación del test.
 
-## Correcciones de pruebas de ventanas Android y DShalev (2026-11-11)
+## Correcciones de pruebas de ventanas Android (2026-11-11)
 
-- **Android — Perfil:** el error de Nombre/Apellidos ahora se muestra en línea desde que el valor es inválido, sin esperar a perder el foco; el mensaje aclara las letras, espacios, apóstrofos y guiones permitidos. Se añadieron pruebas de lógica y de UI Compose.
-- **Android — Carrito:** al introducir una cantidad mayor que la disponible, se conserva el límite existente y se avisa con un snackbar; se añadió una prueba de ViewModel.
-- **DShalev — inventario móvil:** las acciones de encabezado se ajustan en filas en pantallas estrechas y la tabla mantiene desplazamiento dentro de su contenedor. El formulario de retiro queda visible al abrirlo.
-- **DShalev — nombres:** alta/edición, formulario de Servicios, exportación de fichas y comandos SPVI de producto/insumo requieren de 3 a 80 caracteres. Se conserva el acceso a datos previos.
-- **DShalev — retiro:** se requiere un motivo de 3–160 caracteres; el retiro sigue ocultando el artículo sin borrar ventas y añade el evento inmutable `RETIRO`, incluido en historial y CSV. Se conserva también en respaldos; la base pasa al esquema 10.
-- **DShalev — respaldo:** la frase de restauración deja de ofrecerse como contraseña de inicio de sesión del sitio; los campos para crear una frase conservan `new-password`.
-- **Verificación:** 201 pruebas Python DShalev pasaron y `compileall` / `git diff --check` terminaron correctamente. Las pruebas Android y el viewport real de 375 px no se pudieron ejecutar en este entorno (sin JDK/SDK Android ni navegador instalado).
-
-## Auditoría IPV/POS: trazabilidad de DShalev (2026-11-10)
-
-- **Inventario en escala fija:** migración de DShalev a esquema 9; existencias y umbrales quedan canónicos en milésimas enteras. Se conserva compatibilidad con las columnas heredadas y se crea una apertura `MIGRACION` que informa el saldo previo normalizado, sin inventar el historial anterior.
-- **Libro de movimientos:** se registran altas con saldo, ajustes web con motivo, ventas de escritorio y sus compensaciones, ventas móviles sincronizadas, correcciones/anulaciones móviles aplicadas desde la PC y comandos de sincronización. Cada evento incluye saldo resultante, actor, motivo, origen y referencia. Triggers SQLite bloquean UPDATE y DELETE; el historial de 500 eventos y el CSV cronológico de hasta 50 000 son solo de consulta/exportación.
-- **POS web:** clave UUID por intento y huella del contenido guardadas junto con la venta y sus cambios de stock. El reenvío idéntico no vuelve a descontar; la misma clave con contenido distinto se rechaza, se rota y limpia el borrador del POS. La venta nueva conserva el usuario responsable. Una cuenta administradora puede anular una venta con motivo: la venta original permanece, se agregan movimientos de reversión y los reportes/totales excluyen anuladas. No se anulan automáticamente ventas anteriores a la trazabilidad ni se procesan devoluciones de dinero.
-- **Sincronización:** los recibos de comandos remotos DShalev ya no se podan al superar las 512 claves antiguas; se verifican huella y resultado previos y se conservan en la misma transacción que la mutación. Las pruebas cubren reintento después de reabrir la base, 520 claves, y movimientos de venta/corrección/anulación móvil.
-- **Búsqueda móvil:** Android e iOS ya no ofrecen buscar por «código» en Inventario; los campos indican descripción/nombre. No se implementaron SKU ni lectura de código de barras.
-- **Documentación:** se actualizaron `README.md`, `Web-Desktop/README.md`, `MANUAL_USUARIO.md` y `FORMATOS.md` para describir el comportamiento, los límites y el CSV.
-- **Verificación de esta rama:** suite Python DShalev y tests Node descritos en `docs/VERIFICACION.md`. Android/iOS no se compilaron en este entorno (faltan JDK/Android SDK y Swift/Xcode).
-- **Fuera de alcance en ese corte:** compras/recepción de mercancía, certificación PCI, rediseño de roles/ubicaciones, conteo ciego y flujo SKU/barcode. La persistencia de comandos Android, inicialmente pendiente en ese corte, se implementó después en la sección «2026-11-10 — Recibos persistentes de comandos y compatibilidad del catálogo».
-
-# Ajuste de Local y cierre de turno
-
-- Inicio selecciona un local existente; Ajustes permite añadir y editar nombres. Se retiraron los selectores de Inventario y Servicios.
-- El seed de depuración crea **Bodega**, **Casa** y **Kiosco** (Bodega activo): cada local es un negocio completo con su Inventario y sus Servicios, y comparten el historial de ventas del equipo.
-- Se ordenaron las acciones y explicaciones del cierre, conservando el efectivo al volver atrás y evitando omitir inventario antes de cargarlo.
+- **Perfil:** el error de Nombre/Apellidos ahora se muestra en línea desde que el valor es inválido, sin esperar a perder el foco; el mensaje aclara las letras, espacios, apóstrofos y guiones permitidos. Se añadieron pruebas de lógica y de UI Compose.
+- **Carrito:** al introducir una cantidad mayor que la disponible, se conserva el límite existente y se avisa con un snackbar; se añadió una prueba de ViewModel.
+- **Verificación:** las pruebas Android no se pudieron ejecutar en este entorno (sin JDK/Android SDK).
 
 ## Botones de los diálogos del cierre, en una sola fila centrada (2026-11-07)
 
@@ -660,7 +267,7 @@
 - **Cierre de turno (asistente de 3 pasos):** «Atrás» y «Omitir» ya no van dentro del contenido desplazable; pasan al pie, junto al ✓. Así no dependen del desplazamiento del inventario y no quedan en una fila aparte.
 - **Conteo de efectivo («¿Cerrar el turno?»):** «Omitir el conteo de billetes» y «Contar billetes por denominación» se ven en el pie, en la fila del ✓ (antes: un icono solo, pegado al borde izquierdo del contenido).
 - **«Cuadra» (contado = esperado):** deja de ser un ✓ suelto fuera del campo —se confundía con un testigo de validez y con el ✓ de confirmar— y pasa a `ShalevIconAction` tonal, alineada con el campo.
-- Pendiente (este entorno no dispone de Java ni de Android SDK): ejecutar `./gradlew shalevTests shalevCheck :app:assembleDebug`, las pruebas de `CajaConteoUiTest` y regrabar las capturas Roborazzi de los diálogos de cierre. Paridad en `iOS/` (iOS) pendiente de su ciclo con Xcode.
+- Pendiente (este entorno no dispone de Java ni de Android SDK): ejecutar `./gradlew shalevTests shalevCheck :app:assembleDebug`, las pruebas de `CajaConteoUiTest` y regrabar las capturas Roborazzi de los diálogos de cierre.
 
 ## Correcciones de uso diario: doble pulsación, teclado, errores, permanencia, paneles y datos de licencia (2026-11-03)
 
@@ -671,7 +278,7 @@
 - **Paneles informativos colapsables:** nuevo estado reutilizable `PanelesInformativos` + `AutoColapsarPanelesAlEscribir` en el sistema de diseño (al aparecer el teclado, los paneles se pliegan dejando título y resumen). Aplicado en Licencia (bloqueo, estado, avisos y precios —estos empiezan cerrados y se pliegan al cambiar de paso—), en la explicación de Respaldo, en el aviso y los totales de la ficha de costo y en los precios del paso de prueba del asistente. `ShalevAccordionCard` acepta un icono opcional en la cabecera.
 - **La licencia no re-pide los datos:** quien activa su licencia en los primeros pasos ya dio sus datos en la pantalla de Licencia (solicitar los guarda en el Perfil); el asistente de primera vez ahora solo muestra los pasos **pendientes** (`planWizard`), así que «Tus datos» no se pide dos veces. Simétricamente, `pasoInicialLicencia` entra directo en «Pide la licencia» cuando el Perfil ya tiene los datos completos (con Atrás se revisan), y la pantalla aplica ese arranque en cuanto el Perfil llega, sin pisar la navegación de la persona ni moverla mientras edita.
 - **Iconos de Herramientas:** la sección usa la llave (nuevo trazado `Build` de Material; `Checklist` queda solo para «Completar configuración»); la ficha de costo, la hoja de partidas (`ListAlt`); la calculadora de cambio, las flechas de conversión (`SwapHoriz`). Las dos tarjetas de la sección llevan icono y chevrones de apertura como las de Ajustes, y la acción de la barra de la ficha usa el icono de la calculadora.
-- Pendiente (este entorno no dispone de Java ni de Android SDK): ejecutar `./gradlew shalevTests shalevCheck :app:assembleDebug`, las pruebas instrumentadas tocadas (`LicenciaUiTest`, `CalculadoraCambioUiTest`) y regrabar las capturas Roborazzi afectadas (Licencia, Herramientas, ficha de costo, Respaldo, paso de prueba del asistente, icono de pestaña). La paridad de estas correcciones en `iOS/` (iOS) queda pendiente de su propio ciclo con Xcode.
+- Pendiente (este entorno no dispone de Java ni de Android SDK): ejecutar `./gradlew shalevTests shalevCheck :app:assembleDebug`, las pruebas instrumentadas tocadas (`LicenciaUiTest`, `CalculadoraCambioUiTest`) y regrabar las capturas Roborazzi afectadas (Licencia, Herramientas, ficha de costo, Respaldo, paso de prueba del asistente, icono de pestaña).
 
 ## CUP, USD y calculadora de cambio (2026-11-02)
 
@@ -720,13 +327,13 @@
 
 Cambios visuales pedidos por el dueño; no se modifica la versión declarada (1.0.1, `versionCode` 54).
 
-- **Acciones:** botones, filtros, exportación, acciones de fila, SMS, WhatsApp y spinners dibujan sus iconos (con descripciones accesibles). Se revisaron los selectores de cantidades, empleados, niveles de inventario, billetes CUP y apps secundarias: usan flechas iconográficas `Disminuir`/`Aumentar` con etiquetas accesibles, no caracteres `◄`/`►` pintados como texto. En iOS, `ShalevSpinnerButton` y `ShalevStepper` usan SF Symbols (`chevron.left`/`chevron.right`) en vez de los glifos textuales. Confirmar, Eliminar, Omitir y Cancelar conservan sus etiquetas en diálogos y ventanas emergentes. Los FAB también priorizan el icono. Los accesos de Inicio usan carrito y terminal de punto de venta y quedan debajo del banner de licencia, antes de las alertas. Ajustes sale de la navegación inferior y se abre desde la esquina superior derecha de Inicio. El icono superior de Ayuda usa `ShalevIcons.Ayuda`; el acceso textual al manual en Ajustes permanece sin icono duplicado.
+- **Acciones:** botones, filtros, exportación, acciones de fila, SMS, WhatsApp y spinners dibujan sus iconos (con descripciones accesibles). Se revisaron los selectores de cantidades, empleados, niveles de inventario, billetes CUP y apps secundarias: usan flechas iconográficas `Disminuir`/`Aumentar` con etiquetas accesibles, no caracteres `◄`/`►` pintados como texto. Confirmar, Eliminar, Omitir y Cancelar conservan sus etiquetas en diálogos y ventanas emergentes. Los FAB también priorizan el icono. Los accesos de Inicio usan carrito y terminal de punto de venta y quedan debajo del banner de licencia, antes de las alertas. Ajustes sale de la navegación inferior y se abre desde la esquina superior derecha de Inicio. El icono superior de Ayuda usa `ShalevIcons.Ayuda`; el acceso textual al manual en Ajustes permanece sin icono duplicado.
 - **Filas:** el contenido textual de las filas limita título/subtítulo/valor a un máximo de tres líneas; Inventario combina stock y categoría en una línea y abrevia textos largos con puntos suspensivos. Los logos de BPA, BANDEC y BANMET aparecen en las filas de tarjetas/cuentas en lugar del icono genérico.
 - **Carga:** `ShalevSkeleton` adopta huesos estructurados de inspiración Boneyard (fila, tarjeta y gráfico) que siguen la geometría nativa de Shalev; se mantienen estáticos para respetar reducir movimiento y no dejar animaciones infinitas en los tests.
 - **Soporte:** cada dato del desarrollador se presenta como icono, separación y texto seleccionable alineado a la izquierda.
 - **Escáner documental Android:** se elimina el acceso de Venta y el módulo completo `app/ocr/` (OCR, cámara y lectura/importación de PDF, Excel y Word), junto con `mlkit-text`, su versión del catálogo y su referencia en `tools/verificacion/verificar.sh`. Se conserva CameraX + ML Kit Barcode para el QR de vinculación y la cámara para fotos.
 
-**Verificación:** no se pudieron ejecutar Gradle ni `swift test`: este entorno no dispone de Java/Android SDK ni de Swift/Xcode. `shalevTests`, `shalevCheck`, `verifyRoborazziDebug`, la compilación iOS y las pruebas en dispositivo quedan pendientes; las capturas deben regrabarse por los cambios visuales.
+**Verificación:** no se pudieron ejecutar Gradle: este entorno no dispone de Java/Android SDK. `shalevTests`, `shalevCheck`, `verifyRoborazziDebug` y las pruebas en dispositivo quedan pendientes; las capturas deben regrabarse por los cambios visuales.
 
 ## 2026-10-30 - Botones con texto, skeleton de carga, ayuda por pestaña y ajustes de la interfaz
 
@@ -776,7 +383,7 @@ Las existencias se calculan a partir del consumo planificado, así que ningún a
 
 Las 60 fotos de artículos y servicios son imágenes reales de Wikipedia/Wikimedia Commons (`tools/seed_demo/seed_fotos`, créditos en `tools/seed_demo/CREDITOS.md`), descargadas con `tools/seed_demo/fotos_wikipedia.py` y empujadas a `files/fotos` por `run-as`; el sembrador solo escribe la URI si el archivo existe.
 
-Con la app sembrada se tomaron capturas reales del teléfono `4bc9f8f3` (claro y oscuro) y se montaron dos collages en **`promocion/`** (`collage_feed_1080x1350.png` y `collage_historia_1080x1920.png`) con `tools/seed_demo/collage.py`. El detalle está en `promocion/README.md`.
+Con la app sembrada se tomaron capturas reales del teléfono `4bc9f8f3` (claro y oscuro) y se montaron los collages con `tools/seed_demo/collage.py`. Esos medios se generan bajo demanda y no se versionan; el detalle está en `promocion/README.md`.
 
 También se abrió turno en el teléfono y se registró una venta de cinco artículos para capturar la pantalla **Nueva venta** (carrito con cantidades y total) y el **Comprobante de pago**; la lista de más vendidos y los totales del Inicio se actualizaron con esa venta.
 
@@ -1018,7 +625,7 @@ Compilado `:app:assembleDebug` con JDK 17, instalado en el teléfono 4bc9f8f3 (A
 
 Registro **histórico** de lo implementado en cada fase y de las suposiciones vigentes en ese momento. Se conserva para trazabilidad; no es una lista de productos o tareas actuales.
 
-> **Prevalece la documentación actual.** Si algo de este historial contradice a [README.md](../README.md), [SECURITY.md](../SECURITY.md), [FORMATOS.md](../FORMATOS.md), [LICENSE_CLIENT.md](../LICENSE_CLIENT.md) o [UI_UX_IX.md](../UI_UX_IX.md), vale lo que dicen esos documentos. Las fases posteriores sustituyen a las anteriores. Las entradas de la web de escritorio y Flutter/iOS describen código retirado el 2026-10-15; no indican que esas apps sigan en mantenimiento.
+> **Prevalece la documentación actual.** Si algo de este historial contradice a [README.md](../README.md), [SECURITY.md](../SECURITY.md), [FORMATOS.md](../FORMATOS.md), [LICENSE_CLIENT.md](../LICENSE_CLIENT.md) o [UI_UX_IX.md](../UI_UX_IX.md), vale lo que dicen esos documentos. Las fases posteriores sustituyen a las anteriores. Las entradas anteriores al 2026-10-15 pueden describir aplicaciones ya retiradas.
 
 ## 2026-10-16 - Móvil: recorte de sobre-ingeniería (auditoría ponytail)
 
@@ -1056,27 +663,9 @@ Se eliminan los valores fuera de la rejilla de 8dp (`ShalevSpacing.xs / 2` = 4dp
 
 ## 2026-10-15 - Limpieza del repositorio: solo Android
 
-Se retiraron las aplicaciones `desktop/` (web de escritorio) y `flutter_app/` (Flutter/iOS), además de sus workflows, configuración de Codemagic, dependencias Python de desarrollo y documentos de usuario específicos. Se eliminó también `tools/escaner/`, un auxiliar obsoleto distinto del escáner Android, y archivos locales/candidatos sin referencias (`.kotlin/`, `icono.jpg` y los planes web). Se conservaron el escáner Android, las herramientas activas `tools/licencia/` y `tools/verificacion/`, las licencias GL para Android y el plan móvil que comparte fecha con el plan web.
+Se retiraron las aplicaciones antiguas y sus workflows. Se eliminó también `tools/escaner/`, un auxiliar obsoleto distinto del escáner Android, y archivos locales/candidatos sin referencias (`.kotlin/`, `icono.jpg` y los planes web). Se conservaron el escáner Android, las herramientas activas `tools/licencia/` y `tools/verificacion/`, las licencias GL para Android y el plan móvil.
 
 Se actualizaron los documentos vigentes para reflejar el alcance Android-only y el esquema Room v12. `docs/VERIFICACION.md` registra el estado observado del CI. La corrida 38802995010 falló porque dos tests de `ProcesoActualizarTest` no pudieron descargar el SDK instrumentado de Robolectric; la configuración de `Android/app/build.gradle.kts` ahora prepara el SDK con Gradle y pasa a Robolectric un directorio local en modo offline para todos los tests JVM de `:app`. **Pendiente:** verificar esa corrección en una corrida CI; no hubo JDK/Android SDK para probarla localmente.
-
-## 2026-10-15 - Web: ejes de gráficos y tops en acordeones (verificado en navegador)
-
-`core.js` (`diasSerie`): los períodos 7/30/90 devolvían 1 día (los ejes salían con solo «Hoy»); ahora devuelven sus N días.
-`inicio.js` + `app.css`: las 7 listas son `<details>` cerrados con resumen («primero · valor») y flecha, como el móvil.
-Verificado en Chrome real contra la app (7 barras, 4 etiquetas, dona con huecos, área de 2 series, acordeón con 3 filas).
-
-**Pruebas:** 132 pruebas Python OK (1 omitida); `node --check` del JS.
-
-## 2026-10-15 - Web: las 7 listas del móvil en Inicio + tipos según tokens
-
-`business.py` (`tops_periodo`, usado por `/api/dashboard`): Más vendido, Lento movimiento (con no vendidos en 0),
-Rentabilidad (ganancia > 0), Servicios top/menos, Empleado (empleado o dueño) y Cliente (transferencia con nombre),
-con las reglas de `Estadisticas` del móvil (empates por creado/reciente, margen y alfabético). `inicio.js` muestra
-las 7 tarjetas (vacías ocultas) con medallas y los formatos de `valorTop/subtituloTop`. `test_business.py`: prueba nueva.
-`app.css`: secundario 12→13, botones radio 20→12, campos/buscador/combo 48→56, casilla 40→48, h1 28→24 (tokens UI_UX_IX).
-
-**Pruebas:** 132 pruebas Python OK (1 omitida); `node --check` del JS. Pendiente: verlo en navegador real.
 
 ## 2026-10-15 - Móvil: recorte de textos descriptivos excesivos
 
@@ -1089,17 +678,6 @@ Se conservan intactos los avisos de borrado, los de seguridad (contraseña, lice
 notificaciones) y las guías de error. El manual no citaba esos textos.
 
 **Pruebas:** `shalevTests` en verde.
-
-## 2026-10-15 - Web: Inicio en 3 zonas (principal + secundaria de datos)
-
-`inicio.js` + `app.css`: tras el menú lateral, Inicio se parte en `.panel-inicio`: la **principal** trae turno,
-indicadores, alertas, top 3 de más vendidos (con medallas oro/plata/bronce, como el móvil), bajo costo y listas;
-la **secundaria** (`aside`, solo visualización) trae los 3 gráficos, IP/estado de la red (`/api/network`),
-conexiones y tiempo en línea (`/api/uptime`), con enlaces a sus secciones. En estrecho se apila.
-Gráficos al estilo del móvil: barras con intensidad por altura, dona con pista y 1 % de huecos, área de
-venta + costo con leyenda de puntos y hasta 4 etiquetas en el eje. MANUAL_USUARIO.md y desktop/README.md actualizados.
-
-**Pruebas:** 131 pruebas Python OK (1 omitida); `node --check` del JS. Pendiente: verlo en navegador real.
 
 ## 2026-10-15 - Móvil: el cuadro de «Actualizar» ya no se queda colgado al cerrarlo a mitad
 
@@ -1115,49 +693,6 @@ de acordeones (`resumenVentas`, `resumenGanancia`, `resumenInventario`, `resumen
 
 **Pruebas:** `shalevTests` en verde (todos los módulos JVM, incluido `ProcesoActualizarTest`).
 
-## 2026-10-15 - Web: Inicio sin tarjeta «Sin turno abierto», barra compacta
-
-`inicio.js` + `app.css`: se elimina el segundo contenedor («Sin turno abierto»; abrir/cerrar vive en el
-interruptor de la barra). La lista de período mide lo que su texto más largo (`width: auto`, nativa) y el
-interruptor queda acoplado a la izquierda (`flex: none` + `margin-left: auto` en la lista).
-
-**Pruebas:** `node --check` del JS; suite Python sin cambios en esta parte (131 OK antes del cambio).
-
-## 2026-10-15 - Web: barra de Inicio con interruptor de turno y combobox de período
-
-`inicio.js` + `core.js` + `app.css`: la barra fija de Inicio ahora es un contenedor con dos mitades, como el
-móvil (`FilaTurnoPeriodo`): a la izquierda el turno como **interruptor** (tocarlo abre los diálogos de abrir/cerrar;
-se revierte si se cancela; bloqueado sin licencia) y a la derecha el período como **combobox** nativo
-(`comboPeriodo`, misma lista que los chips que conserva Registros). La barra lleva su propio `sticky` + `z-index`
-(opaca, ya no depende de `.pegajoso`, que se desactiva bajo 1000 px). MANUAL_USUARIO.md y desktop/README.md actualizados.
-
-**Pruebas:** 131 pruebas Python OK (1 omitida); `node --check` del JS.
-
-## 2026-10-15 - Web: Licencia solo activa, y la maestra se puede teclear
-
-`desktop/spvi_web/static/js/ajustes.js` (`vistaLicencia`): se elimina el paso 1 «Solicitar licencia»
-(formulario y «Generar QR de solicitud») y el botón «Importar lista de revocaciones»; la sección queda
-en estado + «Activar licencia». La API (`/api/license/request`, `/api/license/qr`, revocaciones) no cambia.
-El campo de activación acepta la clave maestra `GLMK-PERM-MAXS-9999` (antes el formateo solo dejaba dígitos)
-y el envío la deja pasar al backend, que la valida solo con `Shalev_DESARROLLO=1`.
-MANUAL_USUARIO.md y desktop/README.md actualizados.
-
-**Pruebas:** 131 pruebas Python OK (1 omitida); `node --check` del JS.
-
-## 2026-10-15 — Web 0.31.0: siete mejoras UI de la revisión visual
-
-Capturas de las 10 secciones y correcciones solo en `desktop/spvi_web/static` (sin API ni modelo):
-
-1. La lista deja 80 px bajo el FAB (`app.css`, `.vista:has(.fab)`): «Nuevo servicio» ya no tapa el precio de la última fila.
-2. Banner de licencia global: `Shalev.render` (`core.js`) lo antepone en las 10 secciones; se quitan las llamadas por vista (`inicio.js`, `venta.js`, `vinculadas.js`).
-3. Registros: buscador y chips de período en filas separadas (`registros.js`).
-4. Interruptor «Costos» en Inventario (`inventario.js`, flag `spvi-ver-costos` en `localStorage`): oculta los costos sin desalinear la fila.
-5. Pestañas inactivas con más peso (`font-weight: 600`).
-6. «Salir de Shalev» pasa a botón de texto (`kind: 'texto'`) en Ajustes; «Reiniciar» conserva el borde.
-7. `duracionCorta()` (`core.js`: «6 min», «2 h 5 min», «3 días») junto a los cronómetros de Tiempo en línea.
-
-**Pruebas:** 131 pruebas Python OK (1 omitida) y las 10 capturas Playwright revisadas.
-
 ## 2026-10-14 — Compilación: revierte subidas de Dependabot incompatibles con AGP 8.7.3
 
 `Android/gradle/libs.versions.toml`: el proyecto no compilaba (`:app:assembleDebug`) por cuatro subidas
@@ -1170,44 +705,6 @@ ilegibles para el compilador 2.0).
 
 **Pruebas:** `assembleDebug` OK con JDK 17; APK `arm64` instalado en el teléfono (23021RAAEG,
 API 35) y `MainActivity` en primer plano. No se corrió `shalevTests`.
-
-## 2026-10-14 — Escritorio 0.31.0: las cinco mejoras del informe de feedback móvil
-
-Cierra el informe de feedback móvil (`desktop/INFORME_FEEDBACK_MOVIL.md`, retirado junto con la web de escritorio el 2026-10-15): se implementan las cinco mejoras que el informe recomendaba, en su orden sugerido. **No se toca el modelo de datos ni el protocolo de sincronización**, así que las apps Android no se modifican.
-
-1. **1.1 Selector de período en Inicio** (`static/js/core.js`, `inicio.js`, `app.css`): barra fija
-   (`.barra-turno` + `.pegajoso`) con el estado del turno y los chips de período en la misma fila
-   (Turno / Hoy / 7 / 30 / 90 días / Todo). `Business.dashboard()` acepta `1, 7, 30, 90`, `0` (todo el
-   historial) y `'turno'` (desde la apertura del turno; sin turno abierto, desde el inicio del día);
-   `/api/dashboard` pasa el valor tal cual. La serie diaria del gráfico se deriva del período
-   (`Shalev.diasSerie`: en «Todo» usa los días con datos, máximo 30 barras). Con «Turno» y «Todo» no hay
-   comparación con el período anterior. Registros usa los mismos chips (`chipsPeriodo`) y gana «Turno»
-   y «90 días».
-2. **1.5 Animaciones** (`static/app.css`, `core.js`): `Shalev.fundir()` desvanece la sección anterior
-   120 ms antes de pintar la nueva y los diálogos entran desde el centro-abajo
-   (`@keyframes ventana-entra`, `translateY(48px) scale(.97)`). Se respeta `prefers-reduced-motion`.
-3. **1.2 Fila de inventario** (`static/js/inventario.js`): nombre, categoría y existencias a la izquierda;
-   a la derecha **costo y venta diferenciados** (`.valores`). En elaborados se añade «Se pueden hacer N con
-   las existencias», calculado de la receta y de las existencias de insumos (lo que en el móvil hace
-   `InventarioLogic.kt`).
-4. **1.4 Ayuda y Soporte** (`static/js/ayuda.js`, secciones nuevas del menú): Ayuda con nueve secciones
-   desplegables con icono (turno y caja, venta, inventario, servicios, registros y exportar, respaldo,
-   apps vinculadas, licencia y ajustes) y Soporte con los datos del desarrollador en filas centradas
-   Icono → Descripción → Texto, con WhatsApp y copiar teléfono.
-5. **1.3 Casillas en Registros** (`static/js/registros.js`, `business.py`, `exports.py`, `app.css`):
-   casilla en todas las listas y barra de selección con **«Marcar todo lo filtrado»** — que marca todo el
-   filtro activo, no solo la página visible, porque `ledger(..., ids=True)` devuelve los identificadores de
-   todo el filtro —, «Quitar selección» y «Exportar selección». Alcance de exportación nuevo **ventas**
-   (PDF/Excel) y filtrado por selección también en **turnos**. En caja, movimientos y clientes la casilla
-   está pero no ofrece exportar: no hay informe para ese contenido.
-
-**Pruebas:** 129 pruebas Python (`desktop/tests/`), con nuevas regresiones para `dashboard` por período,
-`report('ventas')`, la selección por `ids` en turnos y ventas, y `ledger` con los identificadores del
-filtro. La interfaz se verificó con una prueba de humo temporal (jsdom, no incluida en el repositorio) que
-recorre Inicio, Registros, Inventario, Ayuda y Soporte y comprueba 31 comportamientos. El workflow
-`Escritorio Windows` del PR #14 corrió en un runner Windows y pasó: 129 pruebas, `.exe` empaquetado y
-autoprueba verde. **Sin interfaz en navegador real, sin icono junto al reloj y sin inicio con Windows**:
-eso solo se puede comprobar en la PC del dueño.
 
 ## 2026-10-14 — Android 0.31.0: diez cambios de la app móvil (encargo del propietario)
 
@@ -1260,25 +757,7 @@ Implementado en `app/` **sin compilar ni probar** (en este entorno no hay JDK/An
 - Verificado en Chromium: primera pestaña activa, segunda bloqueada, «Usar aquí» activa la segunda y
   bloquea la primera; sin errores de consola.
 
-## 2026-10-14 — Dominio https://shalev.io y pulido de interfaz web
-
-- `desktop/`: la pantalla principal es `https://shalev.io` por HTTPS y puerto 443 (reemplaza a
-  `http://127.0.0.1:8765`). El dominio es parametrizable (`--dominio shalev.io`, `--cert`, `--key`);
-  el lanzador exige resolución a 127.0.0.1 (archivo `hosts`) y certificado válido de CA privada
-  instalada a mano. `--local` mantiene el modo sin HTTPS de desarrollo. Opción B2 elegida por el dueño
-  (sin propiedad del dominio público). `setup_https.py` acepta `--dominio`; `tls.validate_certificate`
-  y `TRUSTED_HOSTS` usan `shalev.io` por defecto.
-- Inicio suma dos gráficos SVG propios (sin librerías ni rejilla): dona de Formas de cobro
-  (Efectivo/Transferencias) y área de Ganancia por día; las barras de Ingresos por día crecen con
-  retardo escalonado. Transición de entrada entre secciones y micro-interacciones en botones/listas,
-  todo con `prefers-reduced-motion`. Se quitó la referencia a Roboto Mono no empaquetada. Mismos tokens,
-  sin rediseño (opción A del dueño).
-- Verificación: 106 pruebas Python OK (1 omitida), sintaxis JS, recorrido en Chromium real (1440 y
-  estrecho, claro y oscuro) con datos de prueba; EXE reconstruido con `build_windows.ps1` (pruebas +
-  autoprueba) y `LEEME.md`/`.sha256` regenerados. HTTPS real en Windows sigue pendiente del dueño
-  (hosts + CA + certificado).
-
-## 2026-10-13 — Licencias en las tres apps: clave maestra, sub-tokens y envelope v1 (mitigaciones 1, 7 y 8, Opción A)
+## 2026-10-13 — Licencias: clave maestra, sub-tokens y envelope v1 (mitigaciones 1, 7 y 8, Opción A)
 
 - Se implementó en Shalev el sistema de licencias documentado por GL (`SISTEMA_LICENCIAS_CLIENTES.md`,
   `docs/INTEGRATION.md`, `CONTEXTO_LICENCIAS.md`, `SECURITY.md`) con las decisiones del propietario:
@@ -1291,87 +770,19 @@ Implementado en `app/` **sin compilar ni probar** (en este entorno no hay JDK/An
   vincular y en cada saludo (`Vincular.device`, `Hola.device`). Room sube a **v12** con la columna
   `empleado.device` y su migración explícita (`MIGRACION_11_12`), y `EsquemaTest` ya no fija el número
   de versión. El envelope v1 sella con la AAD canónica y sigue abriendo lo ya emitido con la heredada.
-- **Escritorio:** `sync/server.py` anota el `device` de la secundaria al vincular y en `hola`;
-  `licensing/subtokens.py` y `licensing/trust.py` ya cubrían el sub-token y `Shalev_DESARROLLO=1`.
-  Pruebas nuevas en `test_sync_server.py`. **126 pruebas Python correctas** (`pytest tests -q`).
-- **iOS (Flutter):** `flutter_app/lib/src/licensing/` reescrito sobre `pointycastle` 3.9.1 (P-256, ECDH,
-  HKDF-SHA256, AES-256-GCM, ECDSA DER/crudo, AAD con longitud prefijada): solicitud `SPVIR1`, licencia
-  corta `SPVI2:`, licencia larga v1, maestra en `kDebugMode`, marca de agua del reloj, revocadas,
-  sub-tokens, limitador de intentos y renovación. `ClienteLicencia` es ahora el estado real de la
-  pantalla de Licencia (se retiró el campo de texto de «clave» inventada). Tests con un GL de prueba en
-  `test/` (los corre Codemagic; en esta máquina no hay Dart).
 - Verificación: Android compila y pasa `shalevTests` en el CI del repositorio (lint, R8, permisos del manifiesto y API
-  mínima 26, en verde). La app iOS **no se compiló aquí** (no hay Dart en el entorno): queda pendiente `flutter test`
-  (Codemagic) y commitear `Android/data/schemas/…/12.json`, que Room exporta al compilar.
+  mínima 26, en verde). Queda pendiente commitear `Android/data/schemas/…/12.json`, que Room exporta al compilar.
 - Documentación: [LICENSE_CLIENT.md](../LICENSE_CLIENT.md) §11–§13, [SECURITY.md](../SECURITY.md) §4 quater
   y `Pendiente.md` (archivo histórico que ya no está incluido en este checkout).
 
-## 2026-10-11 — Revisión de cambios de OpenCode en móvil y escritorio
+## 2026-10-11 — Revisión de cambios de OpenCode en móvil
 
-- Se conserva la implementación web independiente de `desktop/`; esta revisión no la sustituye ni la mezcla con la app Android.
 - En Android se revirtió el traslado accidental de turno, período y acciones de Inicio a la cabecera/FAB.
   También se restauraron en Registros la exportación PDF/Excel de Ventas, Transferencias y Movimientos,
   el texto de ejemplo del buscador y la identificación del vendedor en la lista y en las exportaciones.
 - Se devolvieron las pruebas a los escenarios que ya cubrían esos contratos, en vez de cambiar sus datos
   para que validaran las restricciones introducidas por OpenCode.
-- Verificación de esta revisión: `PYTHONPATH=desktop python -m unittest discover -s desktop/tests -v` → 103 OK;
-  autoprueba del paquete web → OK; Gradle/Android queda sin ejecutar porque este entorno no tiene Java/JDK.
-
-## 2026-10-10 — Escritorio 0.31.0 y licencia de PC de 16 dígitos (sin release)
-
-- `desktop/`: interfaz reescrita (`templates/index.html`, `static/app.css`, `static/js/*.js`; se retiran
-  `app.js`, `management.js` y `management.html`) con tokens de color de `ColorTokens.kt`, iconos generados
-  desde `ShalevIcons.kt` (`tools/generar_iconos.py`), Roboto/Orbitron y diálogos con el logo. CSP sin estilos
-  en línea: los estilos dinámicos se asignan por CSSOM.
-- Lanzador con icono de notificación (pystray), instancia única que reabre la pantalla principal,
-  reinicio, inicio con Windows (`HKCU\…\Run`) con retraso, clave opcional y red local reanudada.
-  `build_windows.ps1` genera el `.exe` con `--noconsole` e icono; la autoprueba devuelve código de salida.
-- Licencia de PC: `licensing/pc_code.py` (código de 16 dígitos con `K` de ECDH+HKDF) y solicitud con
-  `plataforma`/`transaccion` y QR de WhatsApp. Para GL se escribieron `ShalevPc16`, la rama PC de
-  `EmitirShalev2UseCase`, la validación de los campos nuevos, la fila Plataforma/Transacción del Generador y la
-  revalidación al importar `.glreg` (sin cambio del contrato v1 ni de Room). **No están en el repositorio GL:**
-  la copia de trabajo de GL se perdió al reiniciarse la sesión, antes de publicarla; hay que rehacerlos.
-- Datos de prueba `seed.py` (548 días, parecidos al móvil, no idénticos), Registros paginados, Tiempo en
-  línea y rutas nuevas (`/api/app*`, `/api/uptime`, `/api/registros/<tipo>`, `/api/license/qr`, `/api/seed`).
-- Móvil: pestañas de Registros en varias filas, títulos y selectores sin «…», textos sin términos técnicos.
-- Verificación: 103 pruebas Python y autoprueba; recorrido en Chromium sin pantalla a 1440×900, 800×1000 y
-  390×844, claro y oscuro, y un flujo de venta/licencia. GL: `ShalevPc16Test` más las pruebas Shalev existentes
-  (38) compiladas con el compilador Kotlin del kernel Jupyter y stubs mínimos de JUnit/Truth/coroutines;
-  ida y vuelta real PC (Python) → GL (Kotlin) → PC (antes de perderse la copia de GL). **No** se compiló Android ni GL con Gradle (sin JDK/SDK),
-  no se regeneraron capturas Roborazzi ni se probó en Windows.
-
-## 2026-10-09 — Segunda entrega de escritorio (sin release)
-
-- PDF/Excel/PNG y promociones textuales con encabezado; ZIP cuando hay varias imágenes. Política en servidor,
-  filtro de catálogo, validación de selección y prevención de fórmulas de Excel.
-- Respaldo cifrado `.shalevdesk` y restauración atómica con validación previa y copia cifrada de seguridad.
-  No se confunde con el formato Android `.shalev`; su interoperabilidad sigue pendiente.
-- Dashboard con comparación del período anterior, evolución diaria y precios bajo costo.
-- Workflow Windows: pruebas → PyInstaller → autoprueba `.exe` → SHA-256 → artefacto. Aún no ejecutado.
-- Generador de CA/certificado local y verificación del dominio, vigencia y clave en el lanzador; sin cambiar
-  automáticamente confianza, DNS ni firewall.
-- Biblioteca de transporte según Android v1: formato QR, tramas, ECDH/HKDF/HMAC/AES-GCM y protección
-  contra repetición. **No hay servidor de negocio ni vinculación utilizable**, tampoco integración GL.
-- Notificación Android con número de turnos abiertos y cronómetro del turno propio. Ajustadas pruebas UI
-  a las nuevas restricciones de exportación; no ejecutadas sin SDK/JDK.
-- 45 tests Python, autoprueba desde Python, sintaxis JS y diff correctos. Empaquetado Linux bloqueado por
-  ausencia de libpython3.11.so.1.0. Gradle bloqueado por ausencia de Java. No se generó `.exe` Windows.
-
-## 2026-10-09 — Ajustes de interfaz y primera base de escritorio (sin release)
-
-- Casillas exclusivas por tipo de pago, icono de tarjeta común, acciones de edición/borrado horizontales.
-- Inicio reorganizado con cabecera fija (marca, turno, período), resto desplazable y acciones flotantes.
-- Retirados placeholders de búsqueda y bloque explicativo redundante de pago. Se mantienen advertencias
-  útiles de costos, borrado y datos sensibles; no se hizo una auditoría exhaustiva de todos los textos.
-- Transferencias sin vendedor en lista/tabla; exportaciones limitadas y promociones con comentario,
-  también para servicios. Iconos en todos los formatos.
-- Notificación expandida sin información financiera/personal.
-- `desktop/`: Flask/Cheroot/SQLite, acceso local autenticado, turnos, catálogo, ventas, movimientos,
-  arqueo y dashboard; lanzador de navegador, script PyInstaller y guía del dominio HTTPS.
-- **No implementado en escritorio:** protocolo TCP/QR Android, GL, respaldo `.shalev`, exportaciones,
-  funciones contables avanzadas. No se generó un ejecutable Windows ni se cambió DNS/certificados.
-- Verificación: 17 pruebas Python pasan, `node --check` y `git diff --check` correctos. `shalevTests`
-  no pudo arrancar: faltan Java/JAVA_HOME. Android y Windows requieren compilación y prueba visual real.
+- Verificación de esta revisión: Gradle/Android queda sin ejecutar porque este entorno no tiene Java/JDK.
 
 ## Afirmaciones superadas
 
@@ -2781,19 +2192,13 @@ Primera vez que el repositorio se verifica solo: GitHub Actions ejecuta Gradle r
 
 - **Móvil:** `./gradlew shalevTests` en verde (**859 tests JVM, 0 fallos**: core 19, licencia 99, domain 243, data 86, designsystem 33, app 379) y `./gradlew shalevCheck` en verde (lint 0 errores, `shalevPermisos` OK; APK debug 62,5 MB). Instalado con `install -r` y abierto en el Redmi 23021RAAEG (Android 15): Inicio con acordeones, turno, alertas y Pago electrónico con cuenta enmascarada, todo legible.
 - **Paso 3 de la revisión en el teléfono:** Inicio legible con fuente normal. Con fuente al 200 % la etiqueta `Cantidad` de Nueva venta se parte en dos líneas dentro del campo (`Canti/dad`); queda anotado como pendiente de T2 (textos que no se cortan). Fuente restaurada a 1.0. Se encontró un turno abierto con un carrito ajeno (datos del dueño) y se dejó intacto: el diálogo `¿Descartar la venta?` protege la salida con BACK.
-- **Web (`desktop/`):** primera ejecución real de esta ampliación. Entorno `.venv` creado (Python 3.14.7), `requirements.txt` instalado, `unittest discover -s tests`: **84 pruebas OK** sin corregir nada. `build_windows.ps1` generó `dist/Shalev.exe` (29,3 MB, con `Shalev.exe.sha256`) y su `--self-test` interno pasó. El EXE arrancado con `--local` y carpeta temporal sirvió `http://127.0.0.1:8765` con HTTP 200 (acceso `Shalev · Mi negocio`, `Principal · Escritorio`, CSRF presente); la carpeta temporal se borró después. Sin tocar datos reales.
 - Siguen `NO VERIFICADO` (requieren al dueño): dinero con coma y casos límite tecleados en el teléfono, descuentos acumulados y QR real de Transfermóvil, SMS bancario real, Release firmada, LAN Android↔PC con GL real, HTTPS con `shalev.minegocio.cu`, y validación visual en navegador real.
 
-## Verificación 2026-10-11 en el PC del dueño (OpenCode, main @ 328cdfa, PR #10, Escritorio 0.31)
+## Verificación 2026-10-11 en el PC del dueño (OpenCode, main @ 328cdfa, PR #10)
 
-- El dueño fusionó la PR #10 después de la sesión anterior (incluyó mis entradas del 2026-10-10 en `desktop/README.md`; las capturas regeneradas quedaron sin commitear). El venv de ayer quedó viejo: el `requirements.txt` nuevo ya trae `tzdata==2026.5`, `pystray` y `six`; bastó `pip install -r requirements.txt`, sin tocar código.
 - **Móvil:** `./gradlew shalevTests shalevCheck` en verde (**859 tests JVM, 0 fallos**; lint 0 errores, `shalevPermisos` OK). APK reinstalado y abierto en el Redmi: Inicio con banner de prueba, Pago electrónico enmascarado, acordeones; Registros con pestañas FlowRow en varias filas (0.30.1), ninguna cortada.
 - **Instrumentados (primera ejecución real):** `:data` 50 tests, 46 OK y **4 fallos conocidos** en `ConfiguracionInicialInstrumentedTest` (migraciones 4/5/6→11 ausentes y versión esperada 9 vs real 11): es la deuda T3.2 ya documentada, no se tocó. `:app` (94 tests UI) **bloqueado por el dispositivo**: el primer test se cuelga (MIUI no trae la actividad al frente; el teléfono es el de uso diario con los datos del dueño, contra D6). Veredicto: UI instrumentada pendiente de emulador o teléfono dedicado.
 - **Roborazzi:** `verify` inicial dio 101 diferencias (referencias del 08/10 + capturas nuevas sin referencia tras los cambios de UI). `record` regeneró `Android/app/capturas` (286 PNG) y `verify --rerun-tasks` pasó en verde. Revisión visual propia: Inicio oscuro y Registros claros correctos y coincidentes con el teléfono; la revisión final de cada captura queda para el dueño.
-- **Web:** `unittest` **103 tests OK (1 omitido)**. `build_windows.ps1` regeneró `dist/Shalev.exe` (30,1 MB, `.sha256` actualizado a mano porque el script no lo reescribió) con `--self-test` pasado.
-- **Aceptación en Chrome real contra el EXE (datos temporales, borrados después):** abrir turno con fondo 1000, crear producto Pan (costo 20, venta 50, 100 u; la categoría es texto libre con sugerencias y frena el Guardar si falta), vender ×1 en efectivo (stock 99), corregir a ×2 con motivo (2 registros, válido 100.00), anular con motivo (válido 0.00, stock de vuelta a 100), doble anulación imposible (la ficha anulada solo muestra Cerrar), exportar inventario a PDF y XLSX válidos (hoja SPVI: Pan, 50, 20, 100, u), Tiempo en línea con uptime, y cierre de turno con **Cuadra** (1000 = 1000).
-- **Observación menor (sin tocar):** la tarjeta de producto sin foto pide `/api/photo/...` y el servidor devuelve 404 que ensucia la consola (3–7 errores). Decisión del dueño: no pedir la foto si no existe, o devolver 204.
-- Siguen `NO VERIFICADO`: instrumentados UI en dispositivo dedicado, SMS bancario real, Release firmada, LAN Android↔PC con GL real, HTTPS `shalev.minegocio.cu`, licencia PC GL real de 16 dígitos, y segunda instancia / recuperación de clave (puntos 6, 9, 10, 17 de VERIFICACION_PC).
 
 ## Cambio 2026-10-11 (dueño): Inicio con flotantes y pestañas horizontales
 
@@ -2814,465 +2219,8 @@ Primera vez que el repositorio se verifica solo: GitHub Actions ejecuta Gradle r
 - **Queda:** «Guardar en el teléfono» y «Elegir archivo», que abren el gestor del dispositivo enraizado en Descargas internas y limitado a proveedores locales (`EXTRA_INITIAL_URI` + `EXTRA_LOCAL_ONLY`, sin nubes). PDF/Excel/imágenes se siguen enviando como antes.
 - Verificación: `shalevTests` 856/856, `shalevCheck` verde (`shalevPermisos` OK con el manifiesto recortado), instrumentados compilan, `verifyRoborazziDebug` verde (referencias 09* regeneradas), APK instalado. Docs: FORMATOS, SECURITY, UI_UX_IX e historial.
 
-## Bug 2026-10-13 (dueño): «Reiniciar Shalev» fallaba con «No module named '_sqlite3'»
-
-- **Síntoma:** al pulsar Ajustes › «Reiniciar Shalev» en el EXE portable, el proceso nuevo moría con `ModuleNotFoundError: No module named '_sqlite3'` (`launcher.py:172`, vía `app.py` → `backups.py:6`). La app quedaba detenida.
-- **Causa:** el proceso reiniciado arrancó con la extracción del ejecutable a medio hacer (carpeta temporal `_MEI*` con 28–30 de 810 archivos: estaban los tiempos de ejecución básicos pero faltaba `_sqlite3.pyd`). Los módulos empaquetados dentro del EXE cargan bien, pero las extensiones nativas viven en la carpeta temporal y aún no existían. En la repetición provocada se vio además al extractor detenido en ese punto sin ventana ni CPU (sin registro en Defender). Es una carrera en el arranque, no un paquete roto: el mismo EXE arranca bien cuando la extracción termina (comprobado: autoprueba y servicio correctos con PATH limpio, y 106 pruebas verdes).
-- **Corrección (`desktop/launcher.py`):** al arrancar, el proceso espera (hasta 30 s) a que `_sqlite3.pyd` y `sqlite3.dll` existan en su carpeta temporal antes de importar la aplicación; si se agota el tiempo muestra un aviso en español («ábrelo de nuevo») en lugar del diálogo técnico. Además `relaunch()` termina el proceso viejo con `os._exit(0)` tras lanzar al nuevo (la limpieza ya terminó), para no dejarlo colgado. Prueba nueva `desktop/tests/test_launcher.py` (3 pruebas). EXE reconstruido con `build_windows.ps1` (106 pruebas OK con 1 omitida + autoprueba del ejecutable verde; `.sha256` reescrito a mano porque al script en segundo plano le falló `Get-FileHash`) y app relanzada con los datos intactos (verificado: 810 archivos extraídos y API con estado real).
-- **Uso:** si al reiniciar aparece el aviso en español, ciérralo y abre Shalev de nuevo (o usa Salir y el acceso directo). Si se repite, avisa: el paso siguiente sería compilar en modo carpeta (sin extracción) o excluir la carpeta del antivirus.
-- **Nota:** cada arranque del EXE deja una carpeta `_MEI*` en `%TEMP%` que solo se borra al cerrarse bien; tras cuelgues o apagados conviene borrar las sobrantes. Se limpiaron 8 pendientes.
-
-### Principal web independiente — ampliación en desarrollo
-
-- Incorporados modelo canónico Android, servidor LAN principal, empleados, permisos, fondos,
-  QR temporal, cliente GL y respaldo compartido con separación de licencia y emparejamientos.
-- Añadida administración web, carrito agrupado, cálculo local de preajustes y recetas; los
-  elaborados no descuentan existencias propias. Anular registra devolución del consumo original.
-- Cuentas asignables por empleado; eliminar una cuenta limpia las asignaciones afectadas.
-- Añadidas regresiones de negocio y guía OpenCode CLI para PC. No se han ejecutado pruebas,
-  compilaciones ni validadores en esta fase por indicación del propietario.
-- Pendientes de funcionalidad e interoperabilidad documentados expresamente; no se declara
-  paridad completa ni servidor compatible verificado antes de probar con Android real.
-
-### 2026-10-09 — Implementación de pendientes de la principal web
-
-- Sustituido el carrito local por una operación canónica compartida: agrupación, insumos sueltos,
-  recetas, preajustes, cotización sin persistencia y corrección transaccional en el turno original.
-- Transferencias con datos congelados y cuentas asignadas; clientes fijos editables y sugerencias.
-  Las correcciones remotas se entregan con `CambioVenta` y se confirman por UUID.
-- Editor de metadatos, fotos normalizadas, archivo/restauración de artículos, selección de productos
-  en preajustes, perfil/avisos y consulta ampliable de movimientos y turnos.
-- Idempotencia HTTP persistida con la mutación; comprobación de identidad del negocio tras restaurar.
-  Rechazo de UUID remoto reutilizado con otro contenido; permisos actuales no borran ventas offline.
-- Validación de DTO anidados y relaciones, límites de fotos, cuentas 12–20 cifras y teléfonos E.164.
-  La instantánea no expone otras cuentas ni datos personales del dueño a la secundaria.
-- Sesión TCP anterior conservada hasta prueba criptográfica de la nueva. Diagnóstico sin payloads.
-- Recuperación de clave por consola, invalidación de sesiones y bloqueo de doble instancia.
-- `.shalevdesk` v2/`.shalev` con extensión web de fotos; límite del contenedor desktop elevado a 128 MiB.
-  Android no conserva la extensión `webFotos`: no se afirma transferencia de fotos al móvil.
-- Pruebas nuevas y autoprueba de empaquetado ampliadas; guía de OpenCode CLI actualizada.
-  **No se ejecutaron pruebas, validadores, compilación, CI ni empaquetado en esta fase.**
-
-## Contraparte iOS nativa `IShalev` — 2026-10-24
-
-- Se creó `iOS/` como proyecto SwiftUI/Xcode independiente (target iOS 17+), conservando la paleta, iconografía y tipografía de marca del Android.
-- Incluye Inicio y gráficos, apertura/cierre de turno, caja, catálogo de productos/insumos/elaborados con recetas, servicios, carrito, cobro efectivo/Transfermóvil con QR compatible, clientes fijos, registros, ajustes de precios y datos de perfil/cobro.
-- Los importes del dominio se almacenan en centavos; persistencia local JSON cifrada con AES-GCM y clave en Keychain; respaldo iOS con contraseña independiente del `.shalev` Android.
-- Se añadió `.github/workflows/ios-build.yml` para compilar en runner macOS y publicar una app de simulador como artefacto para Appetize.
-- Revisión estática: nueve fuentes Swift pasan Tree-sitter; `project.pbxproj`, scheme, `Info.plist`, manifiestos de recursos y YAML del workflow pasan parseo estructural. Esto no equivale a type-check ni compilación.
-- **No compilado ni ejecutado:** este entorno no tiene Xcode ni simulador iOS; el primer build queda pendiente del workflow macOS. La licencia GL, la LAN entre teléfonos, captura de SMS/notificaciones, edición/anulación de ventas y exportaciones PDF/Excel Android no se portaron en esta fase. `iOS/README.md` documenta límites y pasos de compilación/emulación gratuita.
-
-## IShalev — alineación visual con Android: Inicio, Venta y Ajustes (2026-10-26)
-
-Motivo: al ejecutar la build de simulador en Appetize se comprobó que la app iOS se veía y se usaba
-distinto de la Android. Se corrigieron las tres pantallas de mayor impacto sin tocar el dominio, la
-persistencia ni la licencia; el objetivo fue acercar estructura y textos, no portar los iconos.
-
-- **Inicio**
-  - El bloque superior (turno, selector de período y banner de licencia) ya no se desplaza; el resto
-    de la pantalla sí, como en Android.
-  - El turno muestra «Desde las HH:MM» y el efectivo esperado, y toda la fila abre o cierra el turno
-    con un interruptor a la derecha.
-  - El selector de período añade **Turno** (el abierto o el último cerrado) como opción por defecto,
-    además de Hoy, Esta semana, Este mes y Este año.
-  - Banner de licencia en Inicio para la prueba y las licencias con vencimiento; la perpetua no lo
-    muestra. Tocar el banner abre Licencia.
-  - Accesos con el teléfono y la cuenta enmascarada («Cuenta •••• 1234») en Pago electrónico y el
-    número de ajustes activos en Precios.
-  - «Top 3» pasa a tres acordeones independientes (Más vendido, Lento movimiento y Rentabilidad) con
-    medallas oro, plata y bronce; se ocultan si no hay ventas en el período.
-  - **Dos botones flotantes** en las esquinas inferiores (Nueva venta y Movimiento de caja) y solo con
-    el turno abierto. «Nueva venta» pregunta Productos o Servicios cuando ambos módulos están activos.
-- **Venta**
-  - La venta ocupa toda la pantalla en lugar de una hoja: título por paso, total centrado arriba y
-    «Turno abierto · Desde las HH:MM · <operador>».
-  - El recorrido empieza en el **carrito**: cada línea con menos, cantidad, más y papelera; «Agregar
-    artículos» abre el catálogo en otra hoja. Vacío, el carrito muestra el estado vacío y su botón.
-  - El método de pago son dos botones (Efectivo y Transferencia), no un selector segmentado.
-  - Barra de acciones: **Continuar** en el carrito; cancelar y confirmar en el comprobante; cancelar y
-    «Pago recibido» en el QR; volver al QR y «Registrar la venta» en los datos del cliente. La venta
-    en efectivo pasa por el comprobante antes de registrarse.
-- **Ajustes**
-  - Una sola lista con el orden de Android: Completar configuración, Perfil, Licencia, Apps vinculadas,
-    Pago electrónico, Precios, Permisos, Acceso con clave, Respaldo, Actualizar, Ayuda y Soporte.
-  - «Completar configuración» aparece solo si faltan datos (negocio, titular o cobro), con la insignia
-    del número de pasos, y reabre el asistente con los datos actuales.
-  - «Acceso con clave» es una fila con interruptor y explicación, como en Android; se quitó el
-    interruptor de la tarjeta de Privacidad para no duplicarlo.
-  - Se quitó el nombre del negocio como subtítulo bajo «Ajustes» (Android muestra solo el título).
-- **Sin cambios de alcance:** no se añadieron «Avisos de inventario» (iOS no tiene umbrales globales,
-  solo por artículo) ni la selección múltiple, la hoja de filtros y el botón de compartir de Inventario.
-  Los iconos siguen siendo SF Symbols, no los `ShalevIcons` dibujados de Android.
-- Verificación: `Compilación iOS de IShalev` en verde para los commits `a1b67b5` (Inicio), `8dac2a3`
-  (Venta) y `88093c8` (Ajustes); pruebas de dominio y compilación para simulador en los tres. No hubo
-  sesión interactiva en simulador: la comprobación visual queda pendiente de Appetize o un iPhone.
-
-## IShalev — Inventario, Registros, Servicios y asistente inicial (2026-10-26)
-
-Segunda pasada de alineación con la app Android. Se conserva el dominio, la persistencia y la licencia;
-solo cambian pantallas y se añaden filtros que ya existían en Android.
-
-- **Inventario**
-  - El filtro deja de ser una fila de fichas y pasa a la barra superior (insignia cuando hay filtros
-    activos), con una hoja por **tipo** (todos, productos, insumos, elaborados) y por **alerta** (stock
-    crítico, stock bajo, sin existencia, próximo a caducar). La búsqueda también mira la descripción.
-  - Contador «N productos» o «N de M productos» y chip para quitar el filtro.
-  - **Selección múltiple**: casilla en cada fila, barra con «N seleccionados», marcar/quitar todo,
-    exportar y eliminar. El botón «+» se oculta mientras hay selección.
-  - **Ficha del artículo** al tocar la fila (antes se abría el formulario directamente): datos, costo,
-    precio, ganancia por unidad y acciones Editar / Compartir (PDF de la ficha) / Eliminar.
-  - Exportación del inventario (o de lo seleccionado) en XLSX, CSV o PDF desde la propia pantalla.
-  - Fila con barra de estado, nombre, aviso (crítico, bajo, sin existencia, vence), existencias con
-    unidad, categoría y, a la derecha, precio de venta con el costo debajo en un tono más suave.
-- **Registros**
-  - Barra superior centrada con **filtrar** (insignia) y exportar, como Android.
-  - Filtro por **fecha** (todo, hoy, 7 días, este mes o rango personalizado) y por **importe** mínimo y
-    máximo, con las mismas validaciones de fechas e importes invertidos. Se aplica a ventas,
-    transferencias, movimientos y turnos; el chip del filtro activo permite quitarlo.
-  - Estados vacíos propios de cada pestaña («Aún no hay ventas», «Aún no hay transferencias»…) y
-    «Sin resultados» con «Quitar filtros» cuando hay búsqueda o filtro.
-- **Servicios**
-  - El filtro por tipo sale de la fila de fichas y pasa a la barra superior, con hoja por tipo y chip
-    del filtro activo; contador centrado.
-- **Asistente inicial**
-  - El formulario único pasa a **cuatro pasos**: bienvenida, módulos del negocio, datos (negocio,
-    titular, Transfermóvil) y resumen. Cabecera con «Paso N de M», barra de progreso, «Atrás» y
-    «Guardar y comenzar».
-  - «Completar configuración» en Ajustes abre el asistente directamente en el paso de datos.
-  - No se portó el paso «tipo de app» (principal/secundaria) ni los pasos de empleados y prueba del
-    asistente Android: en iOS la vinculación se sigue haciendo desde Ajustes → Apps vinculadas y la
-    licencia tiene su propia pantalla.
-- **Verificación:** `Compilación iOS de IShalev` en verde para `0f59151` (Inventario), `a20fa5c`
-  (Registros), `1269093` (asistente) y `8a17a74` (Servicios). Sin sesión interactiva en simulador.
-
-### Licencia y Apps vinculadas (2026-10-26)
-
-- **Licencia** deja de ser un formulario largo y pasa a tener la misma estructura que Android: estado y precios
-  fijos arriba y tres pasos con barra de progreso.
-  - **Revisa tus datos**: resumen tomado del Perfil y de Pago electrónico, con «Editar» para abrir el
-    formulario (nombre, apellidos, carné y teléfono) y las mismas validaciones de Android.
-  - **Pide la licencia**: tipo con su precio, selector de apps secundarias (− n +) con el total desglosado,
-    recuperación de la licencia de otro teléfono cuando aplica, envío por WhatsApp o SMS y botón para crear
-    la solicitud cifrada. Si ya hay licencia instalada aparece «Renovar igual» con su precio.
-  - **Activa la licencia**: mensaje, «Pegar» y «Activar» con los mismos avisos de resultado.
-  - En modo bloqueo se añade la tarjeta de aviso y «Contactar soporte», y se oculta «Cerrar».
-- **Apps vinculadas** se reorganiza como en Android: descripción, tarjeta de red local con la dirección del
-  teléfono, «Secundarias (N de 10)», filas con icono, nombre y estado («Conectada ahora», «Cierre pedido · se
-  cerrará al conectar», «Última vez: …») y botón flotante para agregar. En la app secundaria: tarjeta con
-  negocio y empleado, resumen de envío y última sincronización, botón circular para sincronizar, «Lo que
-  puedes hacer» con sus permisos y los avisos de cierre como tarjetas.
-
-## IShalev — Perfil, Pago electrónico, Precios y Ayuda (2026-10-26)
-
-Tercera pasada de alineación con Android. Se sigue con el mismo criterio: solo cambian pantallas y textos;
-el dominio, la persistencia y la licencia quedan igual.
-
-- **Perfil**
-  - Aviso superior con la explicación de Android y tarjeta con **Nombre**, **Apellidos** y **Carné de
-    identidad (CI)**, con las mismas validaciones (2–80 letras; 5–20 letras o números) y el texto «Solo se
-    envía al pedir la licencia».
-  - «Guardar» se habilita solo cuando hay cambios; al cerrar con cambios pendientes aparece «¿Salir sin
-    guardar?».
-  - **Tu negocio** pasa de Ajustes a Perfil, como en Android: Ventas, Inventario y Servicios en una tarjeta
-    con casillas. Ventas arrastra Inventario, desmarcar Inventario desmarca Ventas y no se puede dejar la app
-    sin ningún módulo.
-- **Pago electrónico**
-  - Dos listas al estilo Android: **Teléfonos** y **Tarjetas y cuentas**, con casilla de selección, fila
-    resaltada para el elemento en uso, lápiz y papelera.
-  - Las tarjetas muestran `•••• 6454` y, debajo, el alias y la sigla del banco estimada por el prefijo
-    (BPA 9205, BANDEC 9225, BANMET 9226), con el aviso de que no se verifica el banco ni la titularidad.
-  - **+** flotante que despliega «Teléfono» y «Tarjeta o cuenta»; hoja de alta/edición con validación
-    (teléfono válido, 12–20 dígitos, duplicados) y confirmación antes de borrar.
-  - Cada cambio se guarda al momento, como en Android.
-- **Precios**
-  - Aviso tonal con la explicación, filas con indicador de activo, porcentaje con signo a la derecha
-    («+5 %», «-10 %») e interruptor; estado vacío con los textos de Android y botón flotante que solo
-    aparece cuando hay productos.
-- **Ayuda**
-  - Se porta el manual completo de Android: secciones con icono, título y detalle, y temas desplegables con
-    los pasos numerados. Los temas de inventario, ventas y servicios se ocultan si el módulo no está activo.
-  - Los esquemas de barra inferior, turno, venta y respaldo se dibujan con formas, sin imágenes.
-
-## IShalev — Respaldo, cierre de caja, acceso con clave y formularios (2026-10-26)
-
-Cuarta pasada de alineación con Android. Sin cambios en el dominio ni en el formato de los respaldos.
-
-- **Respaldo** deja de ser una pantalla de botones sueltos y pasa al asistente de dos tarjetas de Android.
-  - Aviso tonal con «Guarda una copia protegida de todo el negocio» y el recordatorio de que la licencia no
-    viaja en el respaldo.
-  - **Exportar** en tres pasos: «Protégelo (opcional)» con interruptor y contraseña (mínimo 8 caracteres, se
-    repite) y el aviso rojo cuando se apaga; «Elige dónde guardarlo» con el formato (IShalev o `.shalev`) y
-    «Guardar en el teléfono»; «Respaldo listo» con el nombre del archivo, el resumen de lo incluido y
-    «Hacer otro respaldo».
-  - Sin contraseña la copia se guarda en `.shalev`, porque el formato propio de IShalev exige contraseña.
-  - **Importar** en cuatro pasos: elegir archivo, comprobación, contraseña en hoja aparte (solo si el archivo
-    la pide) y confirmación destructiva con el texto de Android.
-- **Cierre de turno** adopta la cabecera «Paso N de 3» con flechas validadas: efectivo, inventario y revisión.
-  - Botón **Cuadra** que rellena el contado hasta el esperado con «Otro efectivo».
-  - El conteo de inventario se agrupa por categoría y muestra la unidad de cada artículo.
-  - Avisos de qué falta para poder continuar en cada paso.
-- **Acceso con clave**
-  - Activarlo o desactivarlo ahora exige confirmar la identidad, y el resultado se avisa («Acceso con clave
-    activado» / «No se pudo confirmar. Inténtalo de nuevo.»).
-  - Se bloquea al abrir la app desde cero y al volver tras **10 minutos** en segundo plano; volver antes (la
-    cámara, compartir un archivo, WhatsApp) ya no bloquea. Antes se bloqueaba con cualquier cambio de escena.
-  - Textos de Android en la pantalla de bloqueo y en la fila de Ajustes.
-- **Formularios de artículo y servicio**
-  - Artículo: «* Obligatorio», categoría con sugerencias del inventario, «Por unidad» bajo los precios,
-    «Unidades que tienes», «Vacíos: se usan los niveles de Ajustes.» y botones «Guardar producto» /
-    «Guardar cambios».
-  - Servicio: orden de Android (Nombre, Importe, Descripción, Tipo), marcas de obligatorio, sugerencias de tipo
-    y el texto de confirmación de borrado.
-- **Sistema de diseño**: nuevo `ShalevStepper` (paso, título, flechas y barra) reutilizable.
-
-## IShalev — Empleado y aprobación de cierres de secundarias (2026-10-26)
-
-Cierre de la alineación con Android: quedan portados el formulario de empleado y el desglose que el dueño ve
-antes de aprobar el conteo de una app secundaria. No cambia el protocolo de sincronización ni el esquema.
-
-- **Formulario de «Apps vinculadas»** deja el `Form` genérico y pasa a las tarjetas de Android.
-  - Título «Agregar app de un empleado» (o el nombre del empleado al editar), «* Obligatorio» y «Nombre del
-    empleado».
-  - «Permisos» con casilla, título y detalle de cada uno (`PermisoEmpleado.etiqueta`/`detalle`): vender
-    productos, vender servicios, editar inventario y servicios, cambiar precios y exportar y compartir.
-  - «Cobro por transferencia» con «Cobrar en la tarjeta» («La predeterminada»), «Teléfono del empleado»
-    («Lo escribe el empleado») y el aviso «Su app solo recibe esta tarjeta para el QR de cobro».
-  - Botón «Crear código» al dar de alta y «Guardar» al editar; se exige nombre no vacío.
-- **Aprobar el cierre de una secundaria**
-  - Antes de aprobar se muestra el mismo desglose que se guarda y se exporta (`ResumenConteo` de Android):
-    «Esperado · Contado · Cuadra/Sobrante/Faltante», cada billete como «20 CUP × 3 = 60.00 CUP»,
-    «Otro efectivo», la conciliación por artículo («esperado, contado, diferencia»), «Pendiente de
-    aprobación de inventario» / «Inventario aprobado por …» y el motivo.
-  - Los botones pasan a «Aprobar cierre» y «Rechazar cierre», como en Android.
-- **Perfiles locales de empleado** (función solo de iOS): los permisos usan la misma fila con detalle y la
-  lista resume «PIN configurado · N permisos» en lugar de encadenar todos los nombres.
-
-## IShalev — Capturas de pantalla (2026-10-27)
-
-La sesión interactiva de Appetize se queda en la pantalla de licencia y no deja recorrer la app, así que se crea un recorrido visual de IShalev: onboarding (4 pasos), Inicio, cierre de turno, Inventario y su ficha, venta y carrito, QR de Transfermóvil, y (siguiente lote) Servicios, Registros, Ajustes, Licencia, Apps vinculadas, Respaldo y bloqueo del dispositivo. Son **maquetas generadas** fieles al código SwiftUI (paleta `DesignSystem.swift`, textos de las pantallas), no capturas del simulador; el índice y la nota están en `iOS/capturas/README.md`. La carpeta, que originalmente estaba en la raíz, ahora queda agrupada junto al proyecto iOS en `iOS/capturas/`. No cambia el código de IShalev.
-
-## IShalev y Shalev — Auditoría UI · UX · IX y correcciones de accesibilidad (2026-10-28)
-
-Auditoría de **todas las ventanas y componentes de las dos apps** —incluidas las emergentes: 25 hojas, 1 `fullScreenCover`, 34 alertas y 7 `confirmationDialog` en iOS; 47 diálogos, 26 hojas inferiores, snackbars, 12 FAB y 6 tooltips en Android— contra la skill `ios-ui-ux-ix-design` (HIG, accesibilidad y Liquid Glass). Informe con la evidencia `archivo:línea` de cada hallazgo, su severidad y su criterio de aceptación: [`docs/AUDITORIA_UI_UX_IX_2026-10-28.md`](AUDITORIA_UI_UX_IX_2026-10-28.md).
-
-**Cómo se aplicó el documento.** En IShalev las reglas se aplican tal cual. En Shalev se mapean a su equivalente Android (Safe Areas → `WindowInsets`, Dynamic Type → `fontScale` con `sp`, Reduce Motion → `ANIMATOR_DURATION_SCALE`, VoiceOver → TalkBack, SF Symbols → `ShalevIcons`) para no romper Material 3. **Liquid Glass queda fuera**: el `deployment target` de IShalev es iOS 17.0 y el documento solo lo aplica con target 26+.
-
-### IShalev: todos los hallazgos accionables corregidos (13 de 13) y compilación iOS + Appetize + `.ipa`
-
-Todo en ficheros existentes; **no se añadió ningún fichero nuevo**, así el `project.pbxproj` (que los lista uno a uno) no cambia.
-
-- **Dynamic Type completo hasta `AX5` y reflow adaptable (`IX-001` bloqueante + `IX-013` alta).** Las 483 tipografías de la app eran fijas (482 `.font(.system(size:))` de 9 a 54 pt + la Orbitron de 23) y no escalaban con el tamaño de letra del sistema. Se añaden `ShalevDynamicType` (escala completa `0,82×`–`3,2×` sin tope, sincronizada al inicio de `ShalevRootView.body` y en `onChange`), `Font.shalev(_:weight:design:)`, `Font.shalevMarca(_:)`, `Font.shalevIcono(_:weight:)` (acotado a `1,35×` en botones circulares y barra inferior para que los glifos no desborden) y `ShalevFilaAdaptable` (apila el importe debajo del nombre desde `xxxLarge`, paridad con `letraGrande()` de Android en Inventario, Servicios, Registros, Venta, Inicio, Ajustes y Onboarding). El factor en **Large** (categoría por defecto) es 1, así la interfaz por defecto es idéntica.
-- **Área táctil mínima (`IX-002` bloqueante).** 20 controles pasan a ≥ 44×44 pt mediante `View.shalevToque()` (`frame(minWidth: 44, minHeight: 44)` + `contentShape(Rectangle())` aplicado **fuera** del fondo, así crece la zona del dedo y no el dibujo). Los contenedores de texto, gráficos y píldoras usan `minHeight` para crecer con la letra (`UI-010`).
-- **Reducir movimiento (`IX-003` alta).** `ShalevMotion.cambio(_:)` devuelve `nil` con el ajuste activo y se usa en los sitios animados (pestañas, quitar filtro, FAB expandible y acordeones de Ayuda); el `scaleEffect` del botón primario también se anula y queda la opacidad como respuesta al toque.
-- **Reducir transparencia (`IX-004` alta).** Las 3 barras flotantes usan `ShalevBarBackground` (material translúcido u opaco `Color.shalevSurface`).
-- **Vibración (`IX-005` alta).** Se añade `ShalevHaptics` (`exito` / `error` / `seleccion`, mismos tres nombres que Android) y se llama al registrar la venta y al leer o pegar un código de vinculación, también en el error. Sin permisos nuevos en `Info.plist`.
-- **VoiceOver (`A11Y-006/007/008` alta).** Etiquetas en todos los indicadores de progreso («Cargando», «Vinculando…», «Sincronizando…»), `accessibilityValue` en el asistente («Paso 2 de 3: título») y en las pestañas («Pestaña 2 de 5») y barra de progreso del asistente marcada como decorativa.
-- **Estilos sueltos (`UI-011` baja).** La pantalla del QR de empleado pasa íntegra a `Font.shalev`, `Color.shalev*` y `ShalevPrimaryButtonStyle`.
-- **Teclado que avanza, autocompletado y recarga en red (`IX-012` y `UX-014` media).** `@FocusState` con `.submitLabel(.next)` / `.submitLabel(.done)` y `.onSubmit` en los siete formularios multicampo alfanuméricos (Onboarding, Perfil, Respaldo, Licencia, Producto, Servicio y Corrección de venta), `.submitLabel(.search)` en `ShalevSearchField`, `.textContentType` en nombres y teléfonos, y `.refreshable` en `SyncView` (sincroniza la secundaria o reactiva la escucha LAN). Los teclados `numberPad`/`decimalPad`/`phonePad` conservan su cierre normal porque en iOS no tienen tecla return.
-
-### Shalev: dos arreglos que desbloquean la build y nada más
-
-La app Android ya cumple el checklist mapeado, pero la auditoría destapó que **`main` estaba en rojo** con **dos** pruebas rotas, las dos herencia del cambio de 1.0.1 (2026-10-27), que se hizo sin poder ejecutar los tests. Fallaban desde el commit base `d125513` (run de CI `40437981165`, PR #63):
-
-1. **`app/ayuda/AyudaContenido.kt:173`.** Un paso de ayuda de **136 caracteres** cuando `AyudaSoporteTest` exige ≤ 110. Se reescribió a **110** conservando la etiqueta real del botón («Usar esta app como secundaria», `vinculacion/VinculacionLogic.kt:20`), el teléfono, la acción de escanear y las tres redes que 1.0.1 añadió a propósito (wifi, zona wifi y datos). Verificado sin JVM repasando todas las aserciones del test sobre el fichero (13 temas, títulos únicos, ≤ 5 pasos por tema, longitud máxima 110 y las seis palabras clave): ese paso era la única incumplida. **El CI lo confirmó**: en la ejecución siguiente `AyudaSoporteTest > manualBreveYCompleto` ya no aparece entre los fallos. **Cambia el texto de la pantalla de Ayuda, así que hay que regrabar `07g_ayuda.png` en claro y oscuro**, que ya estaba pendiente por esos mismos textos de 1.0.1.
-2. **`Android/app/src/test/.../actualizacion/ProcesoActualizarTest.kt:114`.** `sinConexionNoSeCierraSolo()` está escrita como `= runBlocking { … }` y su última expresión es `withTimeout { g.estado.first { … } }`, que **devuelve el estado** en vez de `Unit`: el método JVM no era `void` y JUnit 4 exige que todo `@Test` lo sea, así que la clase entera se rechazaba al inicializar (`InvalidTestClassError`, reportado como `initializationError`) y **ninguno de sus cuatro tests llegaba a correr**. Se añadió el parámetro de tipo explícito `runBlocking<Unit>` —Kotlin descarta entonces el valor de la última expresión— sin tocar la lógica. Los otros tres tests de la clase terminan en `assertNull`/`assertTrue`, que sí devuelven `Unit`. Se rastreó el mismo patrón en todos los tests JVM e instrumentados del repositorio: no hay otro caso (`RendimientoInicioTest.inicioConDieciochoMesesDeDatos` termina en un `try/finally` cuyo bloque acaba en `assertTrue`, y el CI solo lo compila). **Al correr de verdad por primera vez desde 1.0.1 pueden aparecer fallos reales de comportamiento** que estaban ocultos tras el error de inicialización; si aparecen, no los causó esta rama.
-
-Los dos hallazgos restantes son decisiones pendientes del dueño, no descuidos: la casilla de 24 dp (AND-001, anotada desde la auditoría del 2026-10-21 y que exige regrabar capturas) y los permisos pedidos en lote en la primera apertura (AND-002). Se verificó **en la fuente del framework**, no de memoria, que Compose respeta «Quitar animaciones»: observa `Settings.Global.ANIMATOR_DURATION_SCALE` (`WindowRecomposer.android.kt:95-119`) y lo expone como `MotionDurationScale`, cuyo factor 0 resuelve el movimiento en el fotograma siguiente; todas las animaciones de Shalev salen de `ShalevMotion` y no hay `rememberInfiniteTransition`.
-
-### Compilación iOS desbloqueada en GitHub Actions (`macos-15-intel`), Appetize y `IShalev.ipa`
-
-Cinco runs sobre `macos-15` (`arm64`) habían caducado sin obtener runner por saturación de la cola Apple Silicon de GitHub Actions. Se migró `.github/workflows/ios-build.yml` a **`macos-15-intel`** (Xcode 16.4, cola inmediata) con tres salidas verificadas en verde (runs `40735858971` en `47a0dc4` y `40740036716` en `8e7f7da`):
-
-1. **`swift test --package-path iOS`** en verde.
-2. **Paquete universal de simulador (`ARCHS="arm64 x86_64"`, `IShalev-iOS-Simulator.zip`)** subido automáticamente a Appetize.io (`https://appetize.io/app/w3nz2pnc4iwdzjao2evosl7dci`), ya que Appetize exige un `.app` de simulador comprimido y no admite `.ipa` de dispositivo.
-3. **Compilación Release para dispositivo (`generic/platform=iOS`, sin firma) empaquetada como `IShalev.ipa` (4,1 MB)** y publicada como artefacto `IShalev-iOS-IPA`, que verifica además las rutas `#if !targetEnvironment(simulator)` del código.
-
-**Desviación aceptada en las dos apps:** la barra inferior mantiene solo iconos (5 destinos) aunque la HIG pida etiquetas de texto. Decisión del dueño por requisito de producto y paridad; se compensa con nombre y posición por lector de pantalla, iconos inequívocos y selección por relleno e inversión, no solo por color. Queda escrita en `UI_UX_IX.md`.
-
-**Verificación.** `ci.yml` (Android, 5 jobs) e `ios-build.yml` (`macos-15-intel`: `swift test` + simulador universal en Appetize + `IShalev.ipa` sin firma) compilan y pasan en verde en GitHub Actions. Queda únicamente regrabar `07g_ayuda.png` (claro/oscuro) en una máquina con JDK + Android SDK y recorrer la app con VoiceOver/TalkBack reales.
-
-## 2026-11-05 — Almacén/Local general por ventana (Android)
-
-- Aclaración del alcance con el usuario: una ubicación para toda la ventana, no por artículo.
-- Combobox editable sobre el buscador de Inventario y Servicios; historial compartido,
-  selección independiente y confirmación explícita para no guardar cada pulsación.
-- Persistencia Room v15, migración aditiva 14→15 y repositorio transaccional; se conserva
-  el catálogo existente. Datos incluidos en respaldo v4 como campo opcional y en vaciado.
-- Seed debug repetible: Almacén central, Tienda principal y Local de demostración.
-- Añadidos tests de normalización, contrato de migración, compatibilidad de respaldo y Room.
-- Verificación aquí: SQLite de la migración/selecciones y `git diff --check` correctos.
-  `./gradlew shalevTests` bloqueado por ausencia de Java/JAVA_HOME. Sin ejecución de la app,
-  instrumentados ni seed instalado. **Pendiente generar `15.json` mediante Room/KSP al compilar**
-  (no se fabrica el esquema a mano), compilar y ejecutar la batería Android antes de publicar.
-
-## 2026-11-05 — Conexión remota por Internet (piloto Android + relay)
-
-- El dueño autoriza sincronización desde lugares distintos, sin VPN/configuración externa
-  en los teléfonos, con intermediario Cloudflare gratuito para empezar.
-- Worker y Durable Objects con WebSocket Hibernation API; dos roles por sala, límites de
-  tamaño, volumen y admisión por IP, sin persistir el negocio ni registrar mensajes.
-- Adaptador Android de flujo de bytes a WebSocket con colas acotadas, timeout, contrapresión
-  y cierre ordenado; reutiliza cifrado/autenticación del protocolo existente.
-- Principal establece canales salientes por empleado, con reconexión progresiva. Secundaria
-  prueba LAN antes del relay, tanto al vincular como al abrir sesiones.
-- Relé solo para builds Android con el endpoint HTTPS aprobado fijado mediante
-  `-PshalevRelayUrl=…`, vacío/deshabilitado por defecto; sin nuevos secretos, permisos
-  Android ni cambios de esquema Room. Ambas apps requieren una compilación con el mismo
-  endpoint. Retransmite tramas cifradas y no almacena el negocio; Cloudflare ve IP, horario,
-  volumen y metadatos de sala. IShalev no usa el relé. No es almacenamiento offline en la nube.
-- Tests Node: 7 en verde, incluida integración con workerd/Miniflare. Empaquetado
-  `wrangler deploy --dry-run` correcto, `npm audit` sin vulnerabilidades detectadas.
-- Añadidos tests JVM del transporte y derivación, pendientes de ejecutar: Gradle no
-  arranca en este entorno por falta de Java. No se ha compilado Android ni desplegado
-  en Cloudflare ni probado con móviles reales. Instrucciones/límites en relay/README.md.
-
-## 2026-11-05 — Prueba del relay portable a Windows
-
-- Ante el 400 observado en el test de upgrade WebSocket en Windows, se hace explícita
-  `CF-Connecting-IP: 192.0.2.1` (dirección de documentación, solo en tests). La prueba no
-  depende de que Miniflare añada una IP de loopback del sistema. No cambia el servidor.
-- Los fallos de upgrade muestran ahora también el cuerpo de la respuesta.
-- CI del relay ampliado a Linux y Windows; pendiente ejecutar ese CI.
-- Verificación local Linux: `npm test --prefix relay` 7/7 correctos. Windows no ejecutado aquí.
-
-### 2026-11-09 — Iconografía de navegación iOS y escritorio
-
-- IShalev utiliza en la barra inferior los vectores sólidos originales de Android, con tintado y etiquetas accesibles de iOS.
-- DShalev usa trazados de Shalev en su navegación, identifica la página actual para lectores de pantalla y permite desplazar la barra cuando las secciones no caben.
-- Las pruebas comparan los trazados compartidos con `ShalevIcons`; esto no implica paridad funcional ni sustituye la compilación y las pruebas visuales en iPhone y Windows.
-
-### 2026-11-09 — Protección de exportaciones CSV de iOS y escritorio
-
-- DShalev neutraliza texto con posibles fórmulas en los CSV de inventario, clientes y ventas, sin modificar los datos originales ni los campos numéricos.
-- IShalev amplía la protección existente para detectar fórmulas tras espacios y controles iniciales, conservando los saltos de línea del texto.
-- Se añadieron pruebas de dominio iOS y de exportación de escritorio; la interpretación del apóstrofo depende de la aplicación que importe el CSV.
-
-### 2026-11-09 — Flujo de venta de escritorio
-
-- DShalev incorpora búsqueda incremental, carrito de varias búsquedas, cantidades editables, total estimado, acceso F2 y borrador de pestaña por usuario y turno. Se mantiene el formulario sin JavaScript.
-- El servidor comprueba el precio mostrado antes de registrar la venta mejorada; un cambio devuelve el carrito para revisar. Las validaciones de turno, existencia y receta siguen siendo transaccionales.
-- Se añadieron pruebas de API y DOM simulado al CI de Windows. Quedan pendientes la comprobación visual y de teclado en un navegador real y la prueba del ejecutable en Windows. Una interrupción durante el registro requiere comprobar el historial antes de reintentar.
-
 ### 2026-11-09 — Flujo de carrito móvil
 
-- Shalev e IShalev mantienen accesible la acción de agregar artículos en la barra inferior del carrito y piden confirmación antes de descartarlo desde el comprobante o QR; iOS también confirma al cancelar desde el carrito.
-- IShalev calcula el límite con insumos compartidos también al modificar una línea, valida antes de continuar y evita mostrar un total de cero cuando el carrito ya no se puede cotizar. Las listas de catálogo y carrito se construyen de forma diferida.
-- Android bloquea las acciones de salir o descartar durante el registro y marca la operación como ocupada antes de iniciar la corrutina. Se añadieron pruebas de lógica e interfaz; siguen pendientes compilación, capturas y pruebas en dispositivos en este entorno sin JDK/SDK ni Xcode.
-
-### 2026-11-09 — Navegación y funciones de escritorio
-
-- DShalev agrega sección de servicios del catálogo web, gráfico diario y Top 3 de siete días de ventas de escritorio, y calculadora manual CUP/USD. Las ventas móviles no se incluyen en esos gráficos; sus servicios siguen separados del catálogo web.
-- Se incorpora selector de tema persistido por navegador y un panel informativo que aclara que la licencia GL comercial no está integrada. La gestión de locales y las fichas de costo siguen pendientes.
-- Fotos y APK dejan de ocupar la navegación principal, pero las funciones de sincronización y sus datos se conservan bajo Equipo → opciones avanzadas. Se prueba la funcionalidad existente sin afirmar validación Windows o interoperabilidad física.
-
-### 2026-11-09 — Fichas de costo y gráfico combinado de escritorio
-
-- DShalev guarda fichas con partidas clasificadas, cantidades y costos decimales, monedas CUP/USD separadas y precio orientativo con margen o factor. Cada partida se redondea antes de sumar, como en el dominio Android. Las fichas se conservan en la base cifrada y el respaldo DShalev; no exportan a inventario ni a otros formatos.
-- La migración crea las tablas nuevas sin alterar ventas ni inventario existentes. El gráfico de siete días suma las ventas móviles sincronizadas no anuladas; el Top 3 sigue limitado a ventas de escritorio, expresamente indicado.
-- Pendientes: exportación al catálogo, gestión de locales, GL comercial, compatibilidad móvil real y comprobación del ejecutable en Windows.
-
-### 2026-11-09 — Edición y Excel de fichas de escritorio
-
-- Las partidas se pueden editar y las fichas exportar a XLSX con decimales como texto exacto; los textos se escriben como celdas de texto, nunca como fórmulas. No se modifica el catálogo.
-
-### 2026-11-09 — Exportación de fichas al catálogo de DShalev
-
-- Se permite exportar una ficha al catálogo web como producto o servicio con receta: materias primas se convierten en insumos, costos y margen en CUP, con tasa manual para partidas USD. Se reutilizan insumos por nombre y unidad; los nuevos y los productos comienzan sin existencia. No altera precios de insumos existentes.
-- La operación es transaccional, comprueba límites y unidades y evita repetir exportaciones mientras el artículo creado siga activo. En el escritorio los productos con receta necesitan existencias propias además de insumos; no se afirma paridad completa con los elaborados de Android.
-- La gestión de locales y la activación GL comercial siguen pendientes. El contrato existente usa `SPVI2:`; un código 4×4 requiere especificación de emisión y validación antes de poder activarlo de forma segura.
-
-### 2026-11-09 — Inicio de locales independientes y propuesta GL
-
-- Se añade `--local` para arrancar un espacio aislado por identificador, con su base, claves, configuración y archivos. La instalación original sin parámetros no se migra ni modifica. Cada espacio requiere su propio administrador; los respaldos sustituyen el local abierto y no tienen verificación de procedencia entre locales.
-- Aún faltan selector gráfico, control de concurrencia entre procesos, administración integral y validación de SPVI entre locales. No iniciar dos procesos sobre el mismo local. No se ha probado el EXE de Windows.
-- Se documenta una propuesta para canjear códigos de 16 caracteres mediante un servicio GL futuro; no hay servicio desplegado ni activación comercial implementada.
-
-### 2026-11-10 — Base de licencia de canje GL en DShalev
-
-- Se añade `Web-Desktop/dshalev/licencia/`: identidad P-256 persistente por instalación (privada con DPAPI del usuario en Windows; variante de prueba solo fuera de Windows y solo con `DSHALEV_ALLOW_DEV_IDENTITY=1`), huella SHA-256/Base64url de la SPKI, configuración de endpoint/`appId`/`kid` fijada en compilación y almacén local atómico ligado a la huella del equipo.
-- La licencia se guarda sellada y con un resguardo fuera de `DShalevData` que conserva la más reciente y la marca de agua del reloj; una restauración anterior no la destruye, una copia de otro equipo no se activa y un retroceso de reloj de más de 2 h obliga a fallar cerrado. DPAPI no se presenta como atestación.
-- La activación comercial sigue **deshabilitada**: no hay endpoint ni claves de producción aprobados y el contrato del servicio GL (`services/redeem/...`) no forma parte de este repositorio. No se implementaron canje, estado, enforcement ni sub-tokens; no se activan secundarias ni se sube `MAX_SECUNDARIAS`.
-- Pruebas nuevas de identidad, configuración y almacén; `pytest` pasa de 54 a 107 casos en Linux. Quedan pendientes: contrato GL y vector, extremo a extremo con servicio de prueba HTTPS, Windows/DPAPI y EXE portable, enforcement en rutas y sincronización, y la UI de activación/transferencia. Detalle y riesgos en `docs/DSHALEV_LICENCIA_GL.md`.
-
-### 2026-11-10 — Recibos persistentes de comandos y compatibilidad del catálogo
-
-- Android reemplaza el LRU en RAM de `MemoriaComandos` por recibos idempotentes en Room v17. La acción, su resultado/error y la huella de contenido se comprueban y guardan dentro de la misma transacción SQLite que aplica el comando. Reintentos después de reiniciar la principal responden con el resultado original; una clave reutilizada para otra acción se rechaza sin mutar el catálogo. Los recibos no se podan y la clave sigue acotada por empleado. Importar un respaldo borra los recibos, porque se sustituye el estado de negocio.
-- La migración 16→17 y `Android/data/schemas/.../17.json` son aditivas. Se añaden pruebas instrumentadas de reapertura, conflicto de contenido, error recordado y concurrencia, además de prueba de migración. No fue posible ejecutar Gradle ni los instrumentados en este entorno sin JDK/Android SDK.
-- La revisión confirmó que el buscador Android sí filtra por nombre, categoría y descripción (`InventarioFiltro`), de modo que se conserva su etiqueta actual.
-- `/api/v1/catalog` mantiene sin cambios sus campos heredados (`stock`, `low_stock`, precios) y añade columnas enteras canónicas `stock_milli`, `low_stock_milli` y `critical_stock_milli`, además de `critical_stock`. Una prueba API comprueba las milésimas y los alias heredados.
-- Python/Node se reejecutan tras estos cambios; los resultados medidos se registran en `docs/VERIFICACION.md`. La auditoría IPV/POS se actualiza con los límites de retención y verificaciones pendientes.
-
-### 2026-11-10 — El EXE portable vuelve a compilarse y se arranca en el CI
-
-- **Causa del fallo:** `build_windows.ps1` prefería el lanzador `py`, que en el runner resolvía **Python 3.15.2**; `pyinstaller==6.13.0` no lo admite y el script no comprobaba los códigos de salida de las herramientas nativas, así que terminaba sin crear el EXE. En `main` el job llevaba rojo desde al menos el 2026-11-08.
-- **Corrección:** el script usa el `python` del PATH, exige 3.11 o 3.12 (también para el `.venv`), y se detiene con mensaje claro si falla pip, PyInstaller o si no aparece `dist\DShalev.exe`.
-- **Verificación:** el workflow de Windows compila el EXE (unos 20,8 MB), lo **arranca** con `--no-browser --port 47999`, espera `/healthz` y comprueba que `/configurar` sirve la interfaz; después lo publica como artefacto. Queda pendiente la revisión manual en un PC Windows real.
-
-### 2026-11-10 — Contrato GL accesible y cliente de canje implementado
-
-- **Acceso:** `rmdvcd/GL` es público; se leyó `services/redeem` completo (commit `ee55cb5`), incluido
-  `README.md`, `src/{protocol,canonical,license,subtoken,code,keys,service,http}.js` y el vector
-  `test/fixtures/dshalev-protocol-v1.json`. Ya no se depende de una exportación incompleta.
-- **Implementado en Python:** `contrato.py` (transcripts uint32 big-endian, normalización del código con 34
-  símbolos sin `I`/`O`, límites y coherencia de campos, sub-token con `|`), `verificador.py` (sobre, `kid`
-  fijado, firma DER P-256/SHA-256, estructura, app, fechas, estado y huella del dispositivo/identidad) y
-  `cliente_gl.py` (canje y estado HTTPS sin redirecciones, TLS con hostname, reintento idempotente en memoria,
-  verificación antes de guardar). El almacén conserva el último estado y una revocación pegajosa que rechaza
-  respuestas antiguas.
-- **Pruebas:** 85 casos nuevos; el total del repo pasa a **197 passed**. El vector oficial se reproduce byte a
-  byte y se verifican firmas, no se comparan firmas nuevas. Se añadió un servidor HTTPS local con certificado
-  propio para probar TLS, hostname y rechazo de `302`.
-- **Sigue pendiente:** enforcement en rutas web y sincronización, UI de activación/estado/transferencia,
-  configuración de producción aprobada, Windows con DPAPI y EXE, y extremo a extremo contra el servicio GL
-  real. **No se declara listo para producción.** Riesgos del servicio (renovaciones simultáneas, reutilización
-  de slots, revocación offline de perpetuas) siguen abiertos.
-
-### 2026-11-15 — Conversión Principal/Secundaria e importación autorizada (integración en `arena/a5ebc9df-shalev`)
-
-- Android e iOS incorporan la conversión Principal→Secundaria con requisito de respaldo exportado y el bypass limitado al opt-in inicial sin empleados vinculados. La Secundaria puede empezar con una base vacía o solicitar al dueño importar la base completa de la Principal vinculada.
-- El dueño autoriza/rechaza un id de solicitud concreto. Por la sesión autenticada se transfieren bloques de 48 KiB; se limita el archivo a 128 MiB y se comprueban offsets, tamaño y SHA-256. La Secundaria no reemplaza su base mientras tenga operaciones o comandos pendientes. Confirmar la importación consume el permiso de forma idempotente.
-- La Secundaria conserva un punto de recuperación local tras importar y antes del acuse, para completar el cambio de rol aunque se pierda la respuesta. La nueva Principal obtiene identidad de negocio propia; la autorización, licencia, claves de empleado y QR no se copian.
-- Room sube de v20 a v21 (`MIGRACION_20_21`) con id/estado temporal de solicitud en `empleado`. Se incluye `21.json`; requiere generación/validación Room/KSP y no debe corregirse a mano. El contenedor `.shalev` v4 y DTO v5 no cambian; los respaldos portables excluyen la autorización. El archivo interno usa el modo sin contraseña: la clave ofuscada no es confidencial frente a quien obtenga el archivo; AES-GCM protege el tránsito por sesión, no la caché.
-- Se agregan pruebas de VM Android, transmisión/autorización de bloques, exportación interna sin reiniciar el recordatorio, serialización, migración y exclusión de campos temporales en el respaldo iOS. **No se ejecutaron**: faltan Java/JDK y Android SDK, además de Swift/Xcode. Tampoco se realizó una sesión extremo a extremo Android↔Android/iOS. `docs/VERIFICACION.md` registra solo inspecciones estáticas y comprobaciones locales efectivamente ejecutadas.
-
-### 2026-11-18 — Directorio de confianza v1, canje multiplataforma y mitigaciones GL (Fases 0 a 5)
-
-- **Directorio de confianza v1 (Anexo A):** implementado en las tres plataformas: DShalev (`Web-Desktop/dshalev/licencia/directorio.py`), Android (`Android/licencia/.../TrustDirectory.kt`) e iOS (`iOS/Sources/Domain/TrustDirectory.swift`). Descarga segura HTTPS desde `github.com/rmdvcd/Shalev`, límite de tamaño de 64 KiB, anti-retroceso `seq` estricto e idempotente, almacenamiento atómico y verificación en cada arranque contra las claves raíz P-256 A y B fijadas.
-- **Bootstrap y vector de prueba:** bootstrap v1 incrustado en cada plataforma; vector de prueba firmado `docs/vectores/directorio-v1.json` generado con script determinista `tools/licencia/generar_vectores_directorio.py` y documentado en `docs/vectores/README.md`. Envoltorios de compatibilidad (`LicenseTrust`, `GLTrust`) delegan la resolución de claves de firma y canje al directorio efectivo, manteniendo soporte para licencias legado (`SPVI2`, vector dorado) y rotaciones históricas.
-- **Limpieza de clave maestra (S5):** el literal de prueba `GLMK-PERM-MAXS-9999` se eliminó de `src/main` en Android (`Android/licencia/src/main`) y se movió a `src/debug` y `src/test`. La condición de activación se unificó exclusivamente bajo `BuildConfig.DEBUG` / `ModoDesarrollo.esDebug`. Se añadió prueba de regresión automatizada en `tools/verificacion/tests/test_clave_maestra_fuera_de_main.py`.
-- **Recuperación de reloj (S4):** manejo de error `CLOCK_SKEW` con extracción de `serverTime`, consulta de hora de servidor (`/v1/time`) y reseteo de marca de agua de reloj en DShalev (`resetear_reloj_servidor`), Android (`resetearRelojServidor`) e iOS (`recoverClock`).
-- **Renovación dominada (S3):** detección de rollover absorbido cuando la licencia actual domina la nueva (por fecha de vencimiento posterior o carácter perpetuo). Retorna `Absorbed` con mensaje explicativo al usuario y preserva la cobertura más favorable.
-- **Permisos anclados en secundarias (S2):** comprobación de revocación de licencia y compromiso de clave principal en `SubToken` (`esClaveComprometida`, `esRevocada`) en Android (`VerificadorPermisoSecundaria.kt`) e iOS (`SyncSubToken.verify`, `SyncLicense.validated`).
-- **Cliente de canje multiplataforma (S7 / Anexo B):** implementación completa en Android (`RedeemClient.kt`, `RedeemContract.kt`) e iOS (`RedeemClient.swift`, `RedeemContract.swift`) de canje directo con GL v1, transcripciones canónicas big-endian autenticadas y verificación mediante directorio de confianza. Integración de UI en `LicenciaForm.kt` y `LicenciaViewModel.kt`.
-- **Activación comercial DShalev (S6):** resolución dinámica de configuración desde el directorio efectivo (`configuracion_desde_directorio`, `directorio.endpoint_base`, `directorio.claves`). Actualización del panel `/licencia` con thumbprint P-256 de la instalación visible y copiable, advertencia de reloj y restricción de `MAX_SECUNDARIAS=0`.
-- **Qué NO se verificó:**
-  - Compilación de Kotlin/Gradle y pruebas instrumentadas de Android (sin JDK ni Android SDK en el entorno sandbox).
-  - Compilación de Swift/Xcode y pruebas de iOS (sin toolchain de Swift ni entorno macOS en el sandbox).
-  - Canje contra un servicio GL real de producción ni actualización con un directorio firmado por claves raíz reales de producción.
-  - Almacenamiento protegido DPAPI en Windows físico ni ejecutable portable `.exe` en Windows real.
-
-### 2026-11-21 — Culminación del canje comercial y consulta de estado multiplataforma (`arena/d372560f-shalev`)
-
-- **DShalev (Web-Desktop):**
-  - Configuración (`config_licencia.py`): resolución autorizada a `APP_ID = "DSHALEV"`, base pública autorizada fijada a `https://gl-redeem.rmdvcd.workers.dev`, y filtrado estricto de claves por `uso == "canje"` (`gl-redeem-v1`) y estado activo.
-  - Cliente (`cliente_gl.py`): reintento automático único ante `CLOCK_SKEW` en `canjear` y `consultar_estado`, extrayendo `serverTime` de la respuesta o mediante `/v1/time`, reseteando la marca de agua con `recuperar_reloj_servidor` y reintentando con UTC `requestedAt`, nuevo `nonce` y el mismo `requestId`.
-  - Panel Web (`app.py`, `templates/license.html`): implementados `POST /licencia/canjear` y `POST /licencia/estado` protegidos por autenticación de usuario y CSRF. Panel con formulario de 16 caracteres (`name="codigo_canje"`), botón para consultar estado, huella P-256 visible y copiable, y visualización legible del estado sin filtrar secretos.
-- **Android:**
-  - `RedeemClient.kt` corregido para validar contra claves de `uso: canje` (`redeemKey(kid)` del `TrustDirectory`), con reintento automático ante `CLOCK_SKEW` y nuevo método `consultarEstado()`.
-  - Cableado en `LicenciaRepositoryImpl`, `LicenciaViewModel`, `LicenciaForm` y `LicenciaScreen` con tarjeta «Tengo un código» / «Renovar con código» y consulta de estado, manteniendo el campo manual `SPVI2:` intacto.
-  - Deshabilitado por defecto para producción en móvil (`ALLOWED_APPS=DSHALEV`) mostrando mensajes legibles de servicio no habilitado.
-  - Verificado empaquetado de `directorio-bootstrap.json` en `src/main/resources/`.
-- **iOS:**
-  - `RedeemClient.swift` corregido para validar firmas contra claves de `canje` (`redeemKey(kid)` del `TrustDirectory`).
-  - Parseo de fechas ISO8601 con soporte para milisegundos (`GLDateParser`), consulta de estado `/v1/status`, reintento ante `CLOCK_SKEW` y guardado del sobre `CANJE`.
-  - Identidad de dispositivo anclada a la clave persistente de Keychain (`GLIdentity.deviceIdentity()`).
-  - `LicenseView.swift` actualizado con tarjeta de canje de código comercial y consulta de estado, dejando clara la deshabilitación para producción en móvil y preservando `SPVI2:`.
-  - Empaquetado de `directorio-bootstrap.json` verificado e incorporado en `Package.swift` y `project.pbxproj`.
-- **Verificación local ejecutada:**
-  - `pytest Web-Desktop/tests`: **242 passed** (incluyendo nuevas pruebas para endpoints de canje/estado, CSRF y reintentos ante `CLOCK_SKEW`).
-  - `python3 -m unittest discover -s tools/verificacion/tests`: **27 passed**.
-- **Qué NO se ejecutó (según restricciones operativas):**
-  - Pruebas ni peticiones de red contra el Worker remoto de Cloudflare ni base de datos D1.
-  - Suites instrumentadas sobre emuladores o dispositivos físicos Android/iOS.
-
+- Shalev mantiene accesible la acción de agregar artículos en la barra inferior del carrito y pide confirmación antes de descartarlo desde el comprobante o QR.
+- Android bloquea las acciones de salir o descartar durante el registro y marca la operación como ocupada antes de iniciar la corrutina. Se añadieron pruebas de lógica e interfaz; siguen pendientes compilación, capturas y pruebas en dispositivos en este entorno sin JDK/SDK.
 

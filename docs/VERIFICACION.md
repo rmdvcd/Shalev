@@ -1,52 +1,23 @@
-## Ordenación, exportación PDF/PNG, recorridos iOS y rankings de Inicio (2026-11-24)
-
-**Rama:** `arena/d16022e9-shalev`, basada en `c3a96441202b68e816fb3117263e9a2d63d6b607` (`main`).
-Detalle en `docs/HISTORIAL_DESARROLLO.md`; matriz en `docs/PARIDAD_ANDROID.md` §5.
-
-| Comprobación | Resultado observado |
-|---|---|
-| CI `CI` (commit `e363d67`) | **Verde**: los cinco jobs de Android en `success`. |
-| CI `DShalev Windows portable` (commit `adf5f71`) | **Verde**: pytest, accesibilidad, punto de venta, EXE y arranque del EXE. |
-| CI `Compilación iOS de IShalev` | **No conocido al escribir esto**: el run de `e363d67` seguía `in_progress`. Los dos commits anteriores fallaron por errores de compilación —`Recorridos.swift` fuera del target, `recorridos` antes de propiedades sin valor por defecto y `onExitCommand`, que no existe en iOS— ya corregidos; el resultado de la corrección **solo lo puede dar el CI**. |
-| Pruebas Web (`Web-Desktop`) | **Verde en local**: `pytest` **364/364**; `ramplint` 33 ficheros sin hallazgos. Las 9 nuevas son `test_semillas_debug.py`. |
-| Pruebas Web nuevas que encontraron fallos reales | `test_semillas_debug.py` cazó que el sembrador de Android escribía condiciones de preajuste inexistentes (`VOLUMEN`, `TIPO_CLIENTE` en vez de `VOLUMEN_VENTA`, `CLIENTE`). Antes, la revisión del seed de iOS destapó que su JSON no coincidía con `AppData` (`settings.businessName` en vez de `settings.profile.businessName`, `lines[].productID` en vez de `sourceID`, métodos `cash`/`transfer`, locales con `id` inventado): tal como estaba no habría cargado. |
-| Salidas PDF/PNG de DShalev | **Verificado aquí**: los PDF se abrieron con PyMuPDF (lista de precios en 2 páginas con acentos correctos, tarjetas en 1) y el PNG se revisó a ojo (1080×1080, RGB). |
-| Seed de escritorio | **Verificado aquí**: el volcado se migró a esquema 11 en una copia desechable y las 16 rutas principales respondieron 200 por HTTP. |
-| `MANUAL_USUARIO.pdf` | **Regenerado** con `tools/manual/generar_pdf.py` (33 páginas) y comprobado con PyMuPDF: el texto nuevo (recorridos de iOS y su gesto de cierre, rankings del panel y botones de descarga) está en el PDF. |
-| No verificado aquí | Nada visual en navegador real (recorridos, gráficos y salidas de DShalev); ninguna compilación ni ejecución de iOS (no hay Xcode ni `swiftc`); el seed de Android y el de iOS se validaron por la forma de sus datos, no ejecutándolos en un emulador o simulador; sigue abierta la confirmación del propietario sobre el nº de transferencia (6–30 unificado, DShalev admite guiones). |
-
-## Módulos, recorridos, salidas para clientes y gráficos de Reportes (2026-11-24)
-
-**Rama:** `arena/62d7508c-shalev`, basada en `b063e0f0b649cba5d24503d46fc87c8fc27bd7fc` (PR #154 ya fusionado).
-Detalle en `docs/HISTORIAL_DESARROLLO.md`; matriz en `docs/PARIDAD_ANDROID.md` §5.
-
-| Comprobación | Resultado observado |
-|---|---|
-| CI `CI` (commit `4cae990`) | **Verde** en los cinco jobs: `API mínima 26`, `Permisos del manifiesto fusionado`, `Lint (baseline)`, `Tests JVM y compilación de instrumentados` y `Release (R8) y APK debug`. `Tests instrumentados (emulador)` en `skipped`. |
-| CI `Compilación iOS de IShalev` (commit `f70a303`, el que trae `HomeView.swift` con el ranking) | **Verde**: `Ejecutar pruebas unitarias del dominio iOS`, `Compilar sin firma para el simulador` y `Compilar sin firma para dispositivo iOS y empaquetar IShalev.ipa` en `success`; la firma queda `skipped` por falta de credenciales de Apple. |
-| CI `DShalev Windows portable` (commit `3ccd427`) | **Verde**: pytest, accesibilidad, punto de venta, EXE y arranque del EXE. |
-| Pruebas Web (`Web-Desktop`) | **Verde**: `pytest` 324/324 en `/tmp/venv2`; `ramplint` 32 plantillas sin hallazgos; `npm test` del punto de venta 6/6. 33 pruebas nuevas en `test_recorridos.py` (12), `test_graficos_reportes.py` (5), `test_modulos.py` (12 —contadas en el turno anterior—) y `test_catalogo_cliente.py` (11). |
-| Fallos que destaparon las pruebas nuevas | `max(1, *[])` rompía Reportes sin ventas; un `id` de objetivo dentro de un `{% if %}`; un paso de recorrido para un filtro que el escritorio no tiene; tres radios `px` y una sombra `rgba` que rompían `test_diseno_guia.py`. |
-| No verificado aquí | Los recorridos, las salidas para clientes y los gráficos de DShalev no se han abierto en un navegador real; el ranking de empleados de iOS no se ha visto en un simulador ni en un iPhone (solo lo valida la compilación). Sigue abierta la discrepancia 6–30 / 4–30 del nº de transferencia. |
-
 # Shalev — Verificación real
 
-## Paridad Android → iOS/DShalev tras PR #153 (2026-11-24)
+## Limpieza de plataformas retiradas y depuración del repositorio — 2026-12-03
 
-**Rama:** `arena/cc986ebb-shalev`, basada en `5ce64efa186c1e8aa3d8ed057b94afa04435e1dd`. Matriz de paridad en
-`docs/PARIDAD_ANDROID.md` §4 y detalle del cambio en `docs/HISTORIAL_DESARROLLO.md`.
+**Rama:** `arena/315baae9-shalev`, basada en `ffab79c54abd4f3b05ca02d3b80fc65b48a2d54d`.
 
 | Comprobación | Resultado observado |
 |---|---|
-| CI `CI` (commit `81ae65f`) | **Verde**: `API mínima 26`, `Permisos del manifiesto fusionado`, `Lint (baseline)`, `Tests JVM y compilación de instrumentados` y `Release (R8) y APK debug` en `success`. `Tests instrumentados (emulador)` en `skipped`. |
-| CI `Compilación iOS de IShalev` (commit `bb7cab3`, sin cambios en `iOS/**` después) | **Verde**: pruebas del dominio (`swift test`), compilación de la app, IPA y build de simulador. Los pasos de firma se omiten (`skipped`) por falta de credenciales de Apple. |
-| Pruebas Web (`Web-Desktop`) | **Verde**: `pytest` 267/267 (`/tmp/venv`). Sin cambios en `Web-Desktop` después de la última corrida. |
-| `tools/verificacion` | 31/31; `botones.py` sin incumplimientos; `ramplint` 26 plantillas sin hallazgos; `verificar_raices_release.py` en modo desarrollo informa y no bloquea. |
-| Defectos que solo destapó la compilación | `DeviceIdProvider` es clase con `Context` (no interfaz), `org.json` del `android.jar` de pruebas es un stub y `verificarAnclajeCanje` exigía una capa `{license, sig}` inexistente en el sobre del canje. Detalle en `PARIDAD_ANDROID.md` §4.9. |
-| No verificado aquí | Canje real contra GL, DPAPI/EXE en Windows físico, firma con credenciales de Apple y ejecución de los instrumentados en emulador. |
+| Búsqueda de referencias a iOS, DShalev, IShalev y Web-Desktop en todo el repositorio | **0** en código, documentación y datos firmados |
+| `python3 -m unittest discover -s tools/verificacion/tests` | **Pasó**: 29 pruebas |
+| `python3 tools/verificacion/botones.py` | **Pasó**: 0 incumplimientos, 7 textos calculados en ejecución |
+| Firma del directorio de `docs/vectores/directorio-v1.json` y del bootstrap de Android | **Verificada** con `cryptography` contra la Raíz A de prueba |
+| `python3 -m compileall -q tools` | **Pasó** |
+| Enlaces relativos de todos los `.md` | **0 enlaces rotos** (script de comprobación) |
+| Gradle, tests JVM/instrumentados, capturas y APK | **No ejecutados**: no hay JDK ni Android SDK en el contenedor |
 
-**Conclusión:** Android e iOS compilan y sus pruebas pasan en CI para este árbol. El canje queda probado con
-vectores de prueba (`gl-redeem.example.test`), no contra el servicio real.
+**Conclusión:** la limpieza es verificable de forma estática y con las herramientas Python del repositorio; el
+código Android tocado (vector del canje, comentarios y recursos) sigue pendiente de `shalevTests` y
+`shalevCheck` en CI o en un equipo con toolchain.
+
 
 ## Miniaturas de tarjetas redondeadas y visibilidad con teclado (1.0.8) — revisión estática 2026-11-18
 
@@ -54,12 +25,11 @@ vectores de prueba (`gl-redeem.example.test`), no contra el servicio real.
 
 | Comprobación | Resultado observado |
 |---|---|
-| Revisión de diseño (`ShalevRadius.tarjetaBancaria = 6.dp`), miniaturas (`IconoTarjeta` con `aspectRatio` y `clip`, `ShalevBankThumbnail` en iOS), visibilidad con teclado (`ShalevSnackbarHost`, `ShalevIslaAvisos`, `Overlays.kt` con `SOFT_INPUT_ADJUST_RESIZE`, `TextFields.kt` con `bringIntoView` en escritura/imeBottom y contenedores de pantallas con `imePadding`) | Hecha leyendo y editando el código; no equivale a ejecución. |
+| Revisión de diseño (`ShalevRadius.tarjetaBancaria = 6.dp`), miniaturas (`IconoTarjeta` con `aspectRatio` y `clip`), visibilidad con teclado (`ShalevSnackbarHost`, `ShalevIslaAvisos`, `Overlays.kt` con `SOFT_INPUT_ADJUST_RESIZE`, `TextFields.kt` con `bringIntoView` en escritura/imeBottom y contenedores de pantallas con `imePadding`) | Hecha leyendo y editando el código; no equivale a ejecución. |
 | `python3 tools/verificacion/botones.py` | **Pasó**: 0 incumplimientos, 7 textos calculados en ejecución. |
 | `git diff --check` | **Pasó** tras las ediciones. |
 | Balance de llaves/paréntesis y ausencia de tabulaciones/espacios al final en los ficheros modificados | **Pasó** (script estático). |
 | Tests JVM (`PagoLogicTest`) | **No ejecutados**: no hay Java/JDK ni Android SDK en el contenedor y la red solo permite GitHub/npm/PyPI. Tests agregados al árbol fuente. |
-| iOS | `ShalevBankThumbnail.swift` actualizado con esquinas continuas redondeadas (radio 6). |
 
 **Conclusión:** revisión estática solamente; no declarar el código compilado ni probado hasta que el CI ejecute `shalevTests`, `shalevCheck`, los instrumentados y las capturas.
 
@@ -75,7 +45,6 @@ vectores de prueba (`gl-redeem.example.test`), no contra el servicio real.
 | Balance de llaves/paréntesis y ausencia de tabulaciones/espacios al final en los 21 ficheros Kotlin tocados | **Pasó** (script estático). |
 | Tests JVM (`TopsInicioTest`, `InicioUseCasesTest`, `InicioViewModelTest`, `InicioUiTest`, `VinculacionViewModelTest`, `RedLocalTest`) | **No ejecutados**: no hay Java/JDK ni Android SDK en el contenedor y la red solo permite GitHub/npm/PyPI. Los tests están añadidos al árbol fuente. |
 | Capturas Roborazzi | **Pendientes de regrabar** (`01a*` de Inicio con la ganancia y `VinculacionCapturas` con la tarjeta de red) con `recordRoborazziDebug`. |
-| iOS | **Sin cambios**: IShalev no tiene el ranking de locales ni el selector de red (paridad pendiente en su propio ciclo). |
 
 **Conclusión:** revisión estática solamente; no declarar el código compilado ni probado hasta que el CI (o un equipo con JDK + Android SDK) ejecute `shalevTests`, `shalevCheck`, los instrumentados y las capturas.
 
@@ -91,7 +60,6 @@ vectores de prueba (`gl-redeem.example.test`), no contra el servicio real.
 | `git diff --check` | **Pasó** tras las ediciones. |
 | Tests JVM Android / `shalevTests` / `shalevCheck` | **No ejecutados**: no hay Java/JDK ni Android SDK en el contenedor y la red solo permite GitHub/npm/PyPI, así que `tools/verificacion/verificar.sh` no puede descargar el toolchain (~1,5 GB). Los tests nuevos (`TopsInicioTest`, `InicioUseCasesTest`, `InicioViewModelTest`) solo están añadidos al árbol fuente. |
 | Capturas Roborazzi | **Pendientes de regrabar** (`01a`, `01a2`, `01j`, `01k` y el resto de Inicio) con `recordRoborazziDebug`: el fixture de `InicioCapturas` ya incluye la lista «Ventas por local». |
-| iOS | **Sin cambios**: IShalev no tiene el ranking de locales (paridad pendiente en su propio ciclo). |
 
 **Conclusión:** revisión estática solamente; no declarar el código compilado ni probado hasta que el CI (o un equipo con JDK + Android SDK) ejecute `shalevTests`, `shalevCheck`, los instrumentados y las capturas.
 
@@ -101,13 +69,11 @@ vectores de prueba (`gl-redeem.example.test`), no contra el servicio real.
 
 | Comprobación | Resultado observado |
 |---|---|
-| Revisión de rutas, interfaz de red, QR, reconexión y restricciones del relé | Hecha leyendo Android/iOS y documentación; la causa de un fallo con una operadora concreta no se reprodujo ni se confirma. |
+| Revisión de rutas, interfaz de red, QR, reconexión y restricciones del relé | Hecha leyendo el código Android y la documentación; la causa de un fallo con una operadora concreta no se reprodujo ni se confirma. |
 | `git diff --check` | **Pasó** después de las ediciones. |
 | Paso de ayuda Android | 90 caracteres, dentro del límite de 110. |
 | `python3 tools/verificacion/botones.py` | **Pasó**: 0 incumplimientos, 7 textos calculados en ejecución. |
-| `tools/manual/generar_pdf.py` | **Pasó**: manual PDF regenerado, 32 páginas, 5.72 MB y 7 diagramas vectoriales. |
 | Tests JVM Android / `shalevCheck` | **No ejecutados**: no hay Java/JDK ni Android SDK (`ANDROID_HOME` sin configurar). |
-| `swift test` / `xcodebuild` | **No ejecutados**: Swift y Xcode no están disponibles en el contenedor. |
 | Capturas Roborazzi / revisión visual y TalkBack | **Pendientes**: el texto de Apps vinculadas, Ayuda y el recorrido cambió; falta Android SDK para regenerar/revisar capturas. |
 | Wi-Fi compartida, punto de acceso y datos móviles | **No probados en teléfonos reales**. La cobertura física pendiente está enumerada en `PRUEBAS_DISPOSITIVO.md`; CGNAT/filtros de operadora pueden impedir la conexión directa móvil. |
 
@@ -119,15 +85,15 @@ vectores de prueba (`gl-redeem.example.test`), no contra el servicio real.
 
 | Comprobación | Resultado observado |
 |---|---|
-| Revisión estática de autorización, bloques, recuperación y exclusión de credenciales | Hecha leyendo Android e iOS; no equivale a ejecución. |
+| Revisión estática de autorización, bloques, recuperación y exclusión de credenciales | Hecha leyendo el código Android; no equivale a ejecución. |
 | `git diff --check` | **Pasó** tras las ediciones de esta revisión. |
 | JSON Room 20/21 | Python parseó ambos; identity/setup coinciden (v20 `3f971998948a0b81a4794c8515961e43`, v21 `e16ea9932311520b49dfcee226167317`). El JSON 21 se parseó como JSON, no con Room/KSP. |
 | Smoke SQLite 20→21 | **Pasó**: construyó en SQLite en memoria las tablas del esquema JSON 20, aplicó las dos sentencias SQL declaradas en `ShalevDatabase.kt`, conservó el empleado de prueba y comprobó columna nullable, default `NINGUNA` y estado not null. No sustituye `MigrationTestHelper` ni la validación de Room. |
 | Pruebas JVM/instrumentadas Android, compilación, lint, API mínima, R8 | **No ejecutadas**: el entorno carece de Java/JDK y Android SDK. Las nuevas pruebas solo están añadidas al árbol fuente. |
-| `swift test` / `xcodebuild` y sesión Android↔iOS/Android↔Android | **No ejecutados**: este entorno no tiene Swift ni Xcode y no hay teléfonos de prueba. |
+| Sesión entre dos teléfonos Android | **No ejecutada**: no hay teléfonos de prueba en este entorno. |
 | `14.json` histórico | Sin cambios en esta rama. Persiste la discrepancia ya observada entre identity `d22fecc2c49a9be2b5d8512a08373f09` y setup `aa447b39d448204c49f0be7adc212f8d`; no se corrigió manualmente, por requisito Room/KSP. |
 
-**Conclusión:** revisión estática y smoke SQLite solamente; no declarar el código, migración Room o flujos móviles como compilados, probados ni listos para publicar. Pendiente ejecutar `shalevCheck`, `shalevInstrumentedTests`, `swift test`, compilación iOS y pruebas manuales del flujo entre dispositivos cuando haya toolchains.
+**Conclusión:** revisión estática y smoke SQLite solamente; no declarar el código, migración Room o flujos móviles como compilados, probados ni listos para publicar. Pendiente ejecutar `shalevCheck`, `shalevInstrumentedTests` y las pruebas manuales del flujo entre dispositivos cuando haya toolchain.
 
 ## Checklist de permisos en la primera apertura — 2026-11-15
 
@@ -223,16 +189,12 @@ No se atribuye a este cambio una compilación ni una ejecución de pruebas Andro
 
 | Comprobación | Resultado observado |
 |---|---|
-| `cd Web-Desktop && .venv/bin/python -m pytest -q` | **209 passed**, un aviso de deprecación de Starlette/AnyIO. |
-| `cd Web-Desktop && npm test` | **6/6 passed**. |
 | `cd relay && npm test` | **7/7 passed**. |
 | `python3 -m unittest discover -s tools/verificacion/tests -p 'test_*.py'` | **14 tests passed**. |
-| `cd Web-Desktop && .venv/bin/ramplint --no-django dshalev/templates` | **24 archivos comprobados**, todos pasan. |
-| `python3 -m compileall -q tools Web-Desktop/dshalev Web-Desktop/tests`; `bash -n` de wrappers/scripts | **OK**. |
 | Parseo YAML de `.github/workflows/*.yml`, enlaces Markdown locales y `git diff --check HEAD` | **OK**: 4 workflows válidos, 0 enlaces locales rotos y diff limpio. |
-| Android Gradle / iOS Swift | **Pendientes**: no hay Java/JAVA_HOME para Gradle ni Swift/Xcode en este entorno. No se declara build ni test móvil. |
+| Android Gradle | **Pendiente**: no hay Java/JAVA_HOME para Gradle en este entorno. No se declara build ni test móvil. |
 
-La validación cubre las rutas reorganizadas y las suites disponibles de escritorio/herramientas; no sustituye las compilaciones de Android/iOS. Los directorios `.venv/` y `node_modules/` usados para las pruebas están ignorados por git.
+La validación cubre las rutas reorganizadas y las herramientas Python; no sustituye la compilación de Android.
 
 ## Depuración documental y de artefactos — 2026-11-13
 
@@ -241,14 +203,13 @@ La validación cubre las rutas reorganizadas y las suites disponibles de escrito
 | Comprobación | Resultado observado |
 |---|---|
 | Suites Python de herramientas | **14 tests passed** (`tools/verificacion/tests`). |
-| Escritorio | **209 pytest passed** (un aviso de deprecación Starlette/AnyIO), **6/6 Node passed** y **24 plantillas** pasan ramplint. |
 | Relay | **7/7 Node passed**. |
 | Integridad de capturas | **137 métodos `@Test`** y 137 IDs; cada tema tiene **137 PNG**, sin faltantes ni huérfanos. No se regeneraron las capturas. |
 | Diagramas | Se generaron los **7 SVG** desde `tools/manual/iconos.json`; todos parsean, no tienen espacios finales y el mapa 01 refleja las cinco secciones actuales, incluida la llave inglesa de Herramientas. |
 | Manual PDF | Regenerado con `tools/requirements.txt`: **32 páginas, 66 marcadores, 7 diagramas vectoriales y 20 capítulos**. Contiene la corrección de locales. |
 | Enlaces locales | **55 Markdown** y **153 destinos Markdown/HTML** comprobados; 0 destinos rotos. |
-| Sintaxis y diff | `compileall` de `tools`/DShalev, `bash -n` de scripts y `git diff --check HEAD`: **OK**. No quedan usos operativos de los pipelines retirados; las menciones restantes son notas históricas explícitas. |
-| Android / iOS | No se compilaron ni ejecutaron pruebas móviles: faltan JDK/Android SDK y Swift/Xcode. No se modificó lógica Android; el único cambio de interfaz es el texto de Ajustes → Local (los otros cambios Android son comentarios). |
+| Sintaxis y diff | `compileall` de `tools`, `bash -n` de scripts y `git diff --check HEAD`: **OK**. |
+| Android | No se compiló ni ejecutaron pruebas móviles: faltan JDK/Android SDK. No se modificó lógica Android; el único cambio de interfaz es el texto de Ajustes → Local (los otros cambios Android son comentarios). |
 
 El generador del manual requería ReportLab, que no estaba declarado; se añadió `reportlab==4.4.10` y se comprobó la generación en un entorno temporal instalado desde `tools/requirements.txt`.
 
@@ -332,36 +293,15 @@ y [RELEASE.md](../RELEASE.md). **Cierre automatizado aprobado; la aceptación f�
 
 ## Correcciones de los informes de ventanas (2026-11-11, branch `arena/31f6e7e8-shalev`)
 
-- `cd Web-Desktop && .venv/bin/python -m pytest -q`: **201 passed**, un aviso de deprecación de `starlette.testclient`/AnyIO. Incluye validaciones de nombres en formularios, exportación y comandos SPVI; retiro web/remoto auditable, historial CSV e integridad del respaldo; migración de esquema 9 a 10.
-- `cd Web-Desktop && .venv/bin/python -m compileall -q dshalev tests`: OK. `git diff --check`: OK.
 - Android: se añadieron pruebas de lógica y Compose para el error de Perfil, y de ViewModel para el ajuste del carrito. **No se ejecutaron**: no hay Java/JDK ni Android SDK configurados en este entorno.
-- DShalev responsive: se ajustaron el encabezado y las acciones de Inventario, pero no fue posible ejecutar una comprobación automatizada del diseño a 375×667. El Chromium portátil probado no pudo iniciar porque el entorno carece de `libnspr4.so` y `libnss3.so`; no hay un navegador operativo. La ausencia de desbordamiento horizontal debe confirmarse en navegador antes de darla por verificada.
-- **Siguiente paso en un equipo real:** otra IA debe seguir [PRUEBAS_IA_SHALEV_DSHALEV.md](../PRUEBAS_IA_SHALEV_DSHALEV.md), en particular S-12/S-13 (Android), D-23/D-24/D-25 (DShalev en navegador real) y D-26 si existe un Android secundario de prueba. Los informes de ventanas fechados 2026-11-10 quedaron etiquetados como históricos y enlazan estas repruebas; no se debe presentar el resultado automatizado de Arena como validación de interfaz física.
-
-## Auditoría IPV/POS: trazabilidad DShalev (2026-11-10, branch `arena/ddc0bb64-shalev`)
-
-- `cd Web-Desktop && .venv/bin/python -m py_compile dshalev/app.py dshalev/sync_server.py dshalev/database.py dshalev/inventory.py`: OK.
-- `cd Web-Desktop && .venv/bin/pytest -q`: **112 passed**, 1 aviso de deprecación Starlette/anyio. Incluye el contrato aditivo de `/api/v1/catalog` (alias `stock` heredado + milésimas enteras), migración 8→9, ledger append-only y CSV, POS con replay de idempotencia tras recrear la app/base, anulación, comandos después de 520 claves y ledger de ventas/correcciones/anulaciones móviles.
-- `cd Web-Desktop && npm test`: **6/6 passed** (carrito, restauración de borrador, cambio de precios, conflicto que rota/limpia clave y tema).
-- **Room (validación estática complementaria):** se recalcularon y coincidieron los `identityHash` de v16 (`60860bf80b0491be9b7e65e74bbeb425`) y v17 (`6d91036960030585952d618266030876`). Aplicar `MIGRACION_16_17` con SQLite de Python deja el mismo esquema que `17.json` según `PRAGMA` (21 entidades); esto no reemplaza la validación de Room/KSP.
-- **Android/iOS no compilados:** `./gradlew :data:testDebugUnitTest` se intentó y no pudo iniciar: falta `java`/JDK; tampoco están definidos `ANDROID_HOME` ni `ANDROID_SDK_ROOT`. Android añade recibos idempotentes Room v17 y pruebas instrumentadas de migración/reinicio/contenido/concurrencia, aún sin ejecutar. Se confirmó estáticamente que el filtro Android compara nombre, categoría y descripción; se amplió su test JVM, también pendiente de ejecución. iOS solo tuvo corrección del texto de búsqueda; `swift` y `xcodebuild` tampoco están instalados. No se declara compilación móvil verificada.
-- `git diff --check`: **OK** en el diff final; también se comprobó que los cinco archivos nuevos no contienen espacios finales.
-- Pruebas locales/loopback no validan Windows, navegador real, teléfonos ni redes físicas. Sin afirmar cumplimiento PCI. Las compras/recepción, SKU/barcode, roles/ubicaciones y conteo ciego siguen fuera de esta implementación.
-
-## DShalev web/sync (2026-11-08, branch `arena/526d8508-shalev`)
-
-- `cd Web-Desktop && .venv/bin/pytest -q`: **25 passed**, 1 aviso de deprecación Starlette/anyio. Incluye flujos web de inventario/POS, recetas e insumos fraccionarios, turnos/caja, clientes, reportes y exportes, respaldo cifrado de base+fotos+APK, SPVI en loopback, aprobaciones, cancelación/corrección simple y transferencia de medios.
-- Exportaciones: XLSX de ventas (hojas resumen y detalle), inventario y clientes; además CSV. El XLSX nuevo se abrió con OpenPyXL y se confirmó que texto iniciado con `=` sigue siendo texto, no fórmula.
-- `.venv/bin/python -m compileall -q dshalev tests`: OK; `git diff --check`: OK. `WRANGLER_SEND_METRICS=false npm test --prefix relay`: **7/7** OK (incluye Miniflare/workerd local).
-- Límites expresos: ni las pruebas loopback ni las del Worker prueban teléfonos o redes físicas; no se validó Windows EXE/DPAPI entre equipos ni la firma de APK. El relay no está conectado a DShalev ni desplegado en Cloudflare. Licencia GL/sub-token comercial no implementados. Corrección móvil limitada a ventas simples de productos. No declarar paridad completa.
+- **Siguiente paso en un equipo real:** seguir [Pruebas.md](../Pruebas.md) y [PRUEBAS_VENTANAS_ANDROID.md](../PRUEBAS_VENTANAS_ANDROID.md); sus líneas base históricas no validan los cambios posteriores.
 
 ## Android e integración remota — estado de este checkout (2026-11-08)
 
 - El checkout ya contiene Room **v16**, los esquemas versionados hasta `16.json`, migraciones 14→15 y 15→16, pruebas de persistencia/migración y la funcionalidad de locales. Las notas del 2026-11-05 que piden generar `15.json` están desactualizadas; el esquema 16 está versionado.
 - El sembrador de datos demo está implementado solo en debug. Aún falta ejecutarlo en una instalación Android y revisar la base/resultados en dispositivo.
 - Hay cliente relay Android y tests JVM `RelaySyncTest`, además del Worker Cloudflare. En este entorno esos tests/builds Android no se pueden ejecutar: no hay Java/JDK ni Android SDK (`java: command not found`, `ANDROID_HOME` vacío). El Worker sí pasa **7/7** con `npm test` local; el deploy y las pruebas en operadores/redes reales siguen pendientes.
-- Sin pruebas Android↔Android o Android↔iOS actuales de extremo a extremo. Cambios visuales posteriores necesitan compilar, revisar/regenerar Roborazzi y validarse manualmente.
-- Swift/Xcode tampoco está instalado: no hay ejecución local de tests IShalev ni validación en iPhone en esta sesión. Los últimos resultados registrados de CI iOS corresponden a octubre; la sincronización real con Android y GL end-to-end siguen pendientes.
+- Sin pruebas actuales entre dos teléfonos Android de extremo a extremo. Cambios visuales posteriores necesitan compilar, revisar/regenerar Roborazzi y validarse manualmente.
 
 
 ## Cambios de interfaz en curso (2026-11-01)
@@ -369,36 +309,20 @@ y [RELEASE.md](../RELEASE.md). **Cierre automatizado aprobado; la aceptación f�
 - `./gradlew shalevTests`: no se pudo iniciar, falta Java y no hay SDK Android en este entorno.
 - `git diff --check`: sin errores. Pendientes compilación, tests, pruebas en dispositivo y regrabación/revisión de capturas por los cambios visuales.
 
-> **Fuente única de verdad** del estado de verificación: solo se considera medido lo anotado aquí. Esta entrada describe el estado del **2026-11-01**; la actualización Android más reciente está en la auditoría del **2026-11-13** al comienzo de este documento. La app principal sigue siendo Android. El antiguo Flutter/iOS y la web de escritorio se retiraron; la nueva contraparte SwiftUI vive en `iOS/` y tiene una sección de verificación independiente al final de este documento.
+> **Fuente única de verdad** del estado de verificación: solo se considera medido lo anotado aquí. Esta entrada describe el estado del **2026-11-01**; la actualización Android más reciente está en la auditoría del **2026-11-13** al comienzo de este documento. La aplicación del repositorio es Android.
 
 ## 2026-10-31 — Acciones con iconos, navegación, filas y OCR Android
 
-Se implementaron iconos de acción accesibles y se retiró de Android el lector documental de Venta y su dependencia ML Kit Text. También cambiaron la navegación de Inicio/Ajustes, la disposición de Vender/Caja, las filas, logos bancarios, Skeleton y contacto de soporte. En iOS se cambiaron las flechas textuales de los spinners y el stepper por SF Symbols; el OCR documental iOS permanece y el lector QR Android sigue presente.
+Se implementaron iconos de acción accesibles y se retiró de Android el lector documental de Venta y su dependencia ML Kit Text. También cambiaron la navegación de Inicio/Ajustes, la disposición de Vender/Caja, las filas, logos bancarios, Skeleton y contacto de soporte. El lector QR Android sigue presente.
 
 - **Gradle y tests:** `shalevTests`, `shalevCheck`, `assembleDebug` y `verifyRoborazziDebug` **no ejecutados**: este entorno no tiene Java/JDK ni Android SDK (`java: command not found`, `ANDROID_HOME`/`ANDROID_SDK_ROOT` vacíos). No se declara compilación ni tests en verde.
-- **Swift/iOS:** `swift test --package-path iOS` tampoco se ejecutó: no hay toolchain Swift/Xcode (`swift: command not found`). No se declara compilación iOS en verde.
-- **Revisión estática:** Tree-sitter no encontró errores de sintaxis en los 21 archivos Kotlin modificados ni en el archivo Swift editado; el detector de imports duplicados, `bash -n tools/verificacion/verificar.sh`, la validación XML de manifiesto/diagrama y `git diff --check` pasaron. Esto no sustituye a compilar ni verificar tipos.
+- **Revisión estática:** Tree-sitter no encontró errores de sintaxis en los 21 archivos Kotlin modificados ; el detector de imports duplicados, `bash -n tools/verificacion/verificar.sh`, la validación XML de manifiesto/diagrama y `git diff --check` pasaron. Esto no sustituye a compilar ni verificar tipos.
 - **Capturas:** pendientes de revisar y regenerar en entorno Android por los cambios visuales, especialmente Inicio, Ajustes, botones y pantallas afectadas por el límite de tres líneas.
 - **Dispositivo:** pendiente verificar visualmente los logos BPA/BANDEC/BANMET, el orden de accesos en Inicio, TalkBack de acciones iconográficas, el regreso desde Ajustes y la ausencia del escáner documental en Venta.
 
 ## 2026-10-30 — Lote de interfaz (PR #67) compilado y con tests en verde en el CI
 
 El lote de interfaz del 2026-10-30 (botones con texto, etiquetas en la barra inferior, skeleton de carga, ayuda «?» por pestaña, campos ajustados a su contenido, contenedores de Inicio y cierre de turno con 0 CUP) se escribió en un entorno **sin JDK ni Android SDK**, así que se verificó con el CI: run `41077020680` (PR #67) **en verde en los 5 trabajos** — API mínima 26, lint con baseline, permisos del manifiesto, tests JVM + compilación de instrumentados y release R8 + APK debug. Queda **regrabar las capturas Roborazzi** (`./gradlew :app:recordRoborazziDebug`) en un equipo con JDK 17 y Android SDK, porque cambia el aspecto de casi todas las pantallas y el CI no las verifica.
-
-## Auditoría UI · UX · IX de Shalev e IShalev (2026-10-28)
-
-Auditoría de las dos apps contra la guía UI/UX/IX adjunta por el dueño (alcance total: ventanas, componentes y emergentes). Informe en [`docs/AUDITORIA_UI_UX_IX_2026-10-28.md`](AUDITORIA_UI_UX_IX_2026-10-28.md). Se implementaron **todos los hallazgos accionables de IShalev (13 de 13)**: Dynamic Type completo hasta `AX5` (`3,2×`) con reflow `ShalevFilaAdaptable` (`IX-001` + `IX-013`), área táctil de 44 pt en 20 controles (`IX-002`), Reducir movimiento (`IX-003`), Reducir transparencia (`IX-004`), vibración (`IX-005`), etiquetas y valores de VoiceOver (`A11Y-006/007/008`), alturas elásticas (`UI-010`), paleta de Shalev en QR (`UI-011`), `@FocusState` + `.submitLabel` + `.textContentType` en los 7 formularios multicampo (`IX-012`) y `.refreshable` en `SyncView` (`UX-014`). Además se arreglaron **dos pruebas que `main` tenía rotas** desde el commit base `d125513`.
-
-- **CI Android (2026-10-28):** seis runs consecutivos en verde, incluido [run `40740036742`](https://github.com/rmdvcd/Shalev/actions/runs/40740036742) (`8e7f7da`): **verde en los cinco jobs** (**888 tests JVM** ejecutados y 0 fallidos, compilación de instrumentados, Release R8 + APK debug, Lint con 0 errores y baseline vacío, permisos del manifiesto fusionado, API mínima 26 sobre 3 489 clases; instrumentados en emulador omitidos según la configuración ordinaria). APK universal de 45,5 MB.
-- **Los dos tests rotos que se arreglaron**, los dos heredados de 1.0.1 (que se hizo sin poder ejecutar tests) y los dos en rojo en `main` ([run `40437981165`](https://github.com/rmdvcd/Shalev/actions/runs/40437981165)):
-  - `AyudaSoporteTest > manualBreveYCompleto`: un paso de ayuda de **136 caracteres** cuando el test exige ≤ 110 (`app/ayuda/AyudaContenido.kt:173`). Reescrito a 110 conservando la etiqueta real del botón y las tres redes. El CI posterior ya no lo reporta.
-  - `ProcesoActualizarTest > initializationError`: `sinConexionNoSeCierraSolo()` devolvía un valor (su última expresión es `withTimeout { first { … } }`), así que el método no era `void` y JUnit 4 rechazaba **la clase entera**: sus cuatro tests no corrían desde 1.0.1. Arreglado con `runBlocking<Unit>`. Tras el arreglo el job pasa, o sea que los cuatro se inicializan y corren en verde. Se rastreó el mismo patrón en todos los tests JVM e instrumentados: no hay otro caso.
-- **CI iOS + Appetize + `IShalev.ipa` (2026-10-28):** tras cinco runs en `macos-15` (`arm64`) que no consiguieron runner por saturación de la cola Apple Silicon de GitHub, se migró `.github/workflows/ios-build.yml` a **`macos-15-intel`** (Xcode 16.4, cola inmediata). Los runs [`40735858971`](https://github.com/rmdvcd/Shalev/actions/runs/40735858971) (`47a0dc4`) y [`40740036716`](https://github.com/rmdvcd/Shalev/actions/runs/40740036716) (`8e7f7da`, con todos los pendientes `IX-013`, `IX-012` y `UX-014`) pasaron **en verde de principio a fin**:
-  1. `swift test --package-path iOS` en verde.
-  2. `xcodebuild` universal (`ARCHS="arm64 x86_64"`) para `generic/platform=iOS Simulator`, empaquetado como `IShalev-iOS-Simulator.zip` y subido automáticamente a Appetize.io → [`https://appetize.io/app/w3nz2pnc4iwdzjao2evosl7dci`](https://appetize.io/app/w3nz2pnc4iwdzjao2evosl7dci) (Appetize exige un `.app` de simulador comprimido y rechaza `.ipa` de dispositivo).
-  3. `xcodebuild` Release sin firma para `generic/platform=iOS`, empaquetado como **`IShalev.ipa` (4,1 MB)** y publicado en el artefacto `IShalev-iOS-IPA` (verifica también las ramas `#if !targetEnvironment(simulator)`).
-- **Capturas Roborazzi pendientes:** `Android/app/capturas/claro/07g_ayuda.png` y `Android/app/capturas/oscuro/07g_ayuda.png` hay que regrabarlas con `./gradlew :app:recordRoborazziDebug` porque cambia el texto de Ayuda; **ya estaban pendientes** por los textos de 1.0.1. El CI no verifica capturas, así que no lo pone en rojo.
-- **Lo que no se probó en dispositivo real:** sesión interactiva con VoiceOver/TalkBack reales y comprobación manual visual en categoría `AX5` en iPhone físico (disponible en el simulador web de Appetize).
 
 ## Vinculación por datos móviles, cierre del cuadro de Actualizar e insumos en estadísticas (2026-10-27, 1.0.1)
 
@@ -463,7 +387,7 @@ Por decisión del dueño se eliminó el escáner OCR de inventario: no quedan c�
 
 «Generar datos de prueba» deja de sembrar sin foto: los 30 productos (los 2 Elaborados no admiten foto) y los 8 servicios llevan una foto real, copiada del propio APK, sin red en tiempo de ejecución.
 
-- Origen y licencias: **Wikimedia Commons**, solo dominio público / CC0 / CC BY / CC BY-SA (ninguna NC ni ND). Se bajaron 4 candidatas por artículo y se eligieron **mirando** hojas de contactos; el primer paso automático falló en ~25 de 38 (un lince como «desodorante», una planta como «galletas», autopistas de Salt Lake City como «sal»). Detalle con autoría y enlace de cada una en `docs/CREDITOS_FOTOS_SEED.md`.
+- Origen y licencias: **Wikimedia Commons**, solo dominio público / CC0 / CC BY / CC BY-SA (ninguna NC ni ND). Se bajaron 4 candidatas por artículo y se eligieron **mirando** hojas de contactos; el primer paso automático falló en ~25 de 38 (un lince como «desodorante», una planta como «galletas», autopistas de Salt Lake City como «sal»). Detalle con autoría y enlace de cada una en `tools/seed_demo/CREDITOS.md`.
 - Las 38 imágenes viven en `Android/app/src/debug/assets/seed/fotos/<clave>.jpg` (solo depuración; el release no las lleva) a ≤512 px JPEG: **1,5 MB** en total. `Android/app/src/debug/assets/seed/fotos/CREDITOS.md` viaja con ellas.
 - `./gradlew shalevTests` (2026-10-19): **922 casos JVM en verde**, contados en los XML de los seis tasks (19 `:core` + 114 `:licencia` + **250** `:domain` + 91 `:data` + 34 `:designsystem` + 414 `:app`). Los 2 nuevos de `:domain` son de este lote y se vieron en **rojo** antes del arreglo, y se comprobó con una mutación temporal que fallan si la foto no se asigna.
 - `./gradlew shalevCheck` (2026-10-19): **OK** (tests JVM + `lintDebug` + `assembleDebug` + `shalevPermisos`).
@@ -471,7 +395,7 @@ Por decisión del dueño se eliminó el escáner OCR de inventario: no quedan c�
 - CI (2026-10-19): [run `39198204810`](https://github.com/rmdvcd/Shalev/actions/runs/39198204810) sobre `a1743cb`: **verde** (permisos del manifiesto, API mínima 26, lint, tests JVM y compilación de instrumentados, release R8 y APK debug).
 - Teléfono 4bc9f8f3 (Android 15, API 35), APK debug `app-arm64-v8a-debug.apk` instalado: Ajustes › «Generar datos de prueba» › «Seed listo.»; **Inventario** (43 filas) y **Servicios** (8 filas) muestran las fotos elegidas, los Elaborados «Dulce de coco» y «Pan con lechón» salen sin foto, y `run-as cu.shalev.app.debug ls files/fotos` devuelve **38 archivos**.
 - Lo que **no** se probó: la vista de la foto en la ficha del producto (misma imagen ya verificada en la lista) y que un release sin assets siembre igual —el código devuelve `Err` y siembra sin foto, cubierto por el test `unaFotoQueFaltaNoAbortaElSeed`—. Tampoco entra en el respaldo ni en la sincronización LAN: las fotos siguen siendo locales, como antes.
-- **Actualización (2026-10-21):** la función «Generar datos de prueba» y sus 38 imágenes se retiraron de la app: `Android/app/src/debug/assets/seed/`, `docs/CREDITOS_FOTOS_SEED.md` y `FotoRepository.importarIncluida` ya no existen. La medición de arriba queda como registro histórico de aquel lote.
+- **Actualización (2026-10-21):** la función «Generar datos de prueba» y sus 38 imágenes se retiraron de la app: `Android/app/src/debug/assets/seed/`, `tools/seed_demo/CREDITOS.md` y `FotoRepository.importarIncluida` ya no existen. La medición de arriba queda como registro histórico de aquel lote.
 
 ## Escáner OCR completo y geometría ajustada en el teléfono (2026-10-18, `6959eb1`, CI verde)
 
@@ -602,54 +526,3 @@ python3 tools/verificacion/api_minima.py # después de compilar bytecode debug
 ```
 
 Añadir a esta tabla cada nueva corrida con fecha, SHA, resultado por job y cualquier límite que no haya sido comprobado. Mantener el historial anterior en `docs/HISTORIAL_DESARROLLO.md`; sus métricas pertenecen a las versiones y commits que menciona, no al estado actual.
-
-## Contraparte nativa iOS `IShalev` — avance (2026-10-24)
-
-- Proyecto Xcode/SwiftUI separado en `iOS/` (iOS 17+). Incluye onboarding y selección global de módulos; flujo GL con anclas públicas cotejadas literalmente contra Android; bloqueo con autenticación del dispositivo; perfiles de empleados con permisos locales por módulo/acción; fotografías desde la fototeca; pegado/análisis manual de SMS de Transfermóvil; corrección/anulación de ventas del turno abierto; PDF/CSV; respaldo propio cifrado `.shalev-ios`; guía, soporte y consulta de versiones `ios-v*`.
-- `.github/workflows/ios-build.yml` compila una app de simulador en `macos-15`, la empaqueta para Appetize y publica el ZIP de Actions durante siete días. Si están configurados `APPETIZE_API_KEY` (y opcionalmente `APPETIZE_PUBLIC_KEY`), el job intenta subir/actualizar la app de Appetize.
-- **CI iOS (2026-10-24):** [run `40112292578`](https://github.com/rmdvcd/Shalev/actions/runs/40112292578), commit `94e5287`: **verde**. `swift test --package-path iOS` ejecutó las nuevas pruebas de reglas/derivación del PIN, bloqueo por intentos y compatibilidad de perfiles antiguos; después `xcodebuild` compiló la app para iOS Simulator y publicó el ZIP (retención de 7 días).
-- **CI Android (2026-10-24):** [run `40112292573`](https://github.com/rmdvcd/Shalev/actions/runs/40112292573), mismo commit: **verde** (tests JVM y compilación de instrumentados, lint, permisos, API mínima y APKs). El job de pruebas instrumentadas en emulador quedó omitido según la configuración ordinaria.
-- **Appetize verificado (2026-10-26):** `APPETIZE_API_KEY` ya está disponible para el workflow. Los runs `40155048824` (`f82be0a`) y `40155895866` (`c2a6cef`) subieron la app y anotaron la URL en el resumen del job. La build de `c2a6cef` está en [appetize.io/app/kczay4chapvuf53xy6w62fyy7a](https://appetize.io/app/kczay4chapvuf53xy6w62fyy7a) y carga como `IShalev` v1.0.0 sobre iPhone 14 Pro con iOS 17.2; la versión incrustable responde en `appetize.io/embed/kczay4chapvuf53xy6w62fyy7a`. El simulador queda a la espera de **Tap to Start**: el arranque de la sesión y la interacción ocurren en el navegador, no en el runner de CI. Sin `APPETIZE_PUBLIC_KEY`, cada run crea una app nueva (las builds `oxa2…` y `kczay…` son de runs distintos); configura ese secreto con la clave pública para actualizar una sola app. El ZIP sigue en los artefactos del run para subirlo a mano.
-- **Alineación visual iOS/Android (2026-10-26):** se corrigieron Inicio, Venta y Ajustes de IShalev para que sigan la estructura de la app Android (bloque fijo con turno/período/banner, dos botones flotantes, venta a pantalla completa por pasos y lista única de Ajustes). Runs verdes de `Compilación iOS de IShalev`: `40252507437`/`40252507416` (Inicio, `a1b67b5`), `40252841474`/`40252841481` (Venta, `8dac2a3`) y `40253094544`/`40253094427` (Ajustes, `88093c8`). No se hizo sesión interactiva; el repaso visual queda pendiente en Appetize o en un iPhone.
-- **Segunda pasada de alineación iOS/Android (2026-10-26):** Inventario con filtros en la barra superior, selección múltiple, ficha y exportación; Registros con filtro por fecha e importe; Servicios con filtro por tipo; y asistente inicial de cuatro pasos. Runs verdes de `Compilación iOS de IShalev`: `40253923717` (`0f59151`), `40254198409` (`a20fa5c`), `40254532694` (`1269093`), `40254806010` (`8a17a74`), `40255106728` (`97db5b3`), `40255543303` (`4a0292f`, Licencia) y `40255905013` (`69f48ec`, Apps vinculadas). Sin sesión interactiva.
-- **Tercera pasada de alineación iOS/Android (2026-10-26):** Perfil con módulos del negocio, Pago electrónico como listas con banco estimado, Precios y manual de Ayuda. Runs verdes de `Compilación iOS de IShalev`: `40257022450` (`8498655`, Perfil y Pago), `40257347765` (`c75ac14`, Precios) y `40257619178` (`0e708ef`, Ayuda). Sin sesión interactiva.
-- **Cuarta pasada de alineación iOS/Android (2026-10-26):** Respaldo por pasos, cierre de turno con «Cuadra» y conteo por categorías, acceso con clave con confirmación y margen de 10 minutos, y formularios de artículo y servicio. Runs verdes de `Compilación iOS de IShalev`: `98c3883` (`40258512335`, Respaldo), `a0b61ea` (`40258977495`, cierre), `67d51dc` (`40259313766`, acceso), `c5c30cd` (`40259657814`, artículos) y `16b4265` (`40259953050`, servicios). Sin sesión interactiva.
-- **Quinta pasada de alineación iOS/Android (2026-10-26):** formulario de empleado de Apps vinculadas con las tarjetas de Android y desglose del conteo (billetes, otro efectivo, conciliación, motivo) antes de aprobar el cierre de una secundaria. Runs verdes: `ddcbc07` (`40260723160`, `Compilación iOS`), `40260723451` y `40261648631` (`CI` de Android) y `cd8ff26` (`40261646621`, `Compilación iOS` con todo lo anterior tras fusionar la PR #61). Build publicado: `https://appetize.io/app/6kcph55nq3xlcdldql4ckqbmgm`. Sin sesión interactiva.
-- **Compilación local:** NO DISPONIBLE; el entorno es Linux y no tiene `swift` ni `xcodebuild`. La compilación aprobada es la del job macOS indicado arriba.
-- **Revisión estática (2026-10-24):** 17 fuentes Swift parseadas con Tree-sitter Swift; `.pbxproj`, workflow YAML y esquema de referencias se validaron estructuralmente. Esto no sustituye `xcodebuild`.
-- **Perfiles de empleado (implementado y con pruebas unitarias en verde; falta validar la interfaz):** cada perfil exige PIN de 6–12 dígitos; se guarda un verificador PBKDF2-HMAC-SHA256 con sal aleatoria (310 000 iteraciones), nunca el PIN en claro. Cinco fallos bloquean 15 minutos; el perfil vuelve a bloquearse al pasar la app a segundo plano y al reiniciarla. El retorno al administrador conserva autenticación del dispositivo. Se añadieron campos opcionales para que los datos/respaldo anteriores sigan decodificando; perfiles antiguos sin PIN requieren que el administrador lo configure antes de activarlos.
-- **Pendiente mayor:** sincronización de datos entre iOS y Android/otros teléfonos y prueba end-to-end interactiva en Appetize o en un dispositivo físico. Los perfiles y permisos siguen siendo locales y no se sincronizan. El comprobador de actualizaciones no instala (iOS exige TestFlight/App Store/MDM). El SMS se pega manualmente; Excel se exporta como CSV, no `.xlsx`. GL, exportación, respaldo y flujos de venta aún necesitan validación funcional.
-- El respaldo iOS mantiene intencionalmente su formato y cifrado propios; no se cambió el contrato GL ni sus claves.
-
-### 2026-11-05 — Almacén/Local (entorno Arena)
-
-- `git diff --check`: correcto.
-- SQLite en memoria: SQL real de migración 14→15 ejecutado; comprobada conservación de
-  una fila previa, inserción de las tres ubicaciones demo y selección independiente por ventana.
-- `./gradlew shalevTests`: no ejecutable; Gradle aborta por falta de Java/JAVA_HOME.
-- Pendiente: generar el esquema `Android/data/schemas/cu.shalev.data.db.ShalevDatabase/15.json`
-  con Room/KSP (p. ej. `./gradlew :data:kspDebugKotlin`), `shalevCheck`, instrumentados,
-  pruebas de UI y ejecución de `SeedActivity` en una instalación debug. El seed se actualizó
-  en código; no se ha ejecutado sobre una instalación Android en este entorno.
-
-### 2026-11-05 — Intermediario remoto (piloto)
-
-- `WRANGLER_SEND_METRICS=false npm test --prefix relay`: **7/7** pruebas correctas,
-  incluida integración WebSocket real con workerd/Miniflare local. Se probaron rutas,
-  dos órdenes de emparejamiento, roles duplicados, límites, cierre, retransmisión y admisión.
-- `WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run` en relay/: correcto;
-  valida empaquetado y bindings ROOMS/ADMISSION, **no** despliega en Cloudflare.
-- `npm audit --prefix relay`: 0 vulnerabilidades detectadas.
-- `git diff --check`: correcto.
-- `./gradlew shalevTests`: bloqueado antes de compilar por ausencia de Java/JAVA_HOME.
-  Tests JVM nuevos de RelaySync/SocketRelay añadidos pero NO ejecutados aquí.
-- Pendiente: compilar Android con/sin endpoint, ejecutar tests, desplegar en cuenta del
-  responsable y probar en móviles de redes/operadores distintos (incluida Cuba). Ver
-  relay/README.md para cuotas, privacidad y límites. Conexión remota deshabilitada por defecto.
-
-### Portabilidad de la prueba del relay a Windows
-
-Se proporciona una cabecera CF-Connecting-IP de prueba en los tres upgrades del test
-Miniflare, evitando depender de su inyección implícita por el simulador. Comprobado
-`npm test --prefix relay`: 7/7 en Linux. Se añade Windows a la matriz CI; resultado
-Windows pendiente, no hay ejecución Windows disponible en este entorno.

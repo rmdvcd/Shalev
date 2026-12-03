@@ -144,8 +144,7 @@ object RedeemContract {
      * Deben cumplirse las cuatro condiciones: build habilitado, `appId` del producto, base HTTPS publicada
      * en el directorio de confianza y al menos una clave vigente con `uso == "canje"`. La usan la pantalla
      * (para mostrar u ocultar el campo de código) y el repositorio (para construir el cliente), de modo que
-     * nunca discrepen. iOS aplica la misma regla en `RedeemClient.make(...)` y DShalev en
-     * `ConfiguracionLicencia.comercial_habilitada`.
+     * nunca discrepen.
      */
     fun canjeActivo(habilitado: Boolean, appId: String, endpointBase: String, tieneClaveCanje: Boolean): Boolean =
         habilitado && appId.isNotBlank() && tieneClaveCanje && endpointBase.trimEnd('/').startsWith("https://")

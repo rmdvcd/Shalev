@@ -30,7 +30,7 @@ object Validadores {
     /**
      * 1.0.9: la MISMA regla en las tres plataformas. Se admiten guiones porque los números de Transfermóvil
      * copiados del SMS llegan con ellos y rechazarlos obligaría a reescribir el número a mano; el rango 6–30 y el
-     * juego de caracteres son los de `validTransactionNumber` de iOS y `_RE_TX` de DShalev.
+     * juego de caracteres son los del contrato de referencia de transacciones.
      */
     private val NUM_TRANSACCION = Regex("^[A-Za-z0-9-]{6,30}$")
     private val CUENTA = Regex("^[0-9]{12,20}$")

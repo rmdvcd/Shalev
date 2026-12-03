@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "descripcion": "Reglas de negocio canónicas extraídas de Shalev Android para validación e integridad en iOS y DShalev",
+  "descripcion": "Reglas de negocio canónicas de Shalev Android para validación e integridad",
   "dinero": {
     "moneda": "CUP",
     "unidadInterna": "centavos",
