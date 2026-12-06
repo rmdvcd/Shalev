@@ -3,7 +3,7 @@ package cu.shalev.designsystem.component
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -11,11 +11,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +46,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -57,6 +58,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -83,6 +87,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Etiquetas de prueba de la isla de avisos. */
 object AvisosTags {
@@ -125,6 +130,14 @@ private val RADIO_ISLA = 24.dp
 private val ANCHO_ISLA_MAX = 480.dp
 private val TAMANO_ICONO_AVISO = 20.dp
 private val NUMEROS_TABULARES = TextStyle(fontFeatureSettings = "tnum")
+private const val UMBRAL_VELOCIDAD_DESCARTE_DP_SEGUNDO = 800f
+
+internal fun debeDescartarAviso(
+    desplazamiento: Float,
+    velocidad: Float,
+    umbralDesplazamiento: Float,
+    umbralVelocidad: Float,
+): Boolean = abs(desplazamiento) >= umbralDesplazamiento || abs(velocidad) >= umbralVelocidad
 
 /**
  * Anfitrión de la isla de avisos en el `snackbarHost` del Scaffold de cada pantalla (abajo, sobre la barra inferior y
@@ -171,9 +184,8 @@ fun ShalevIslaAvisos(state: ShalevAvisosState, modifier: Modifier = Modifier) {
     }
 
     val toque = remember { MutableInteractionSource() }
-    val arrastre = remember { MutableInteractionSource() }
+    var arrastrando by remember { mutableStateOf(false) }
     val presionado by toque.collectIsPressedAsState()
-    val arrastrando by arrastre.collectIsDraggedAsState()
     val pausado = state.abierta || presionado || arrastrando
     state.avisos.forEach { a -> key(a.id) { Temporizador(state, a, pausado) } }
 
@@ -197,7 +209,7 @@ fun ShalevIslaAvisos(state: ShalevAvisosState, modifier: Modifier = Modifier) {
                 fadeIn(ShalevMotion.tween(ShalevMotion.MEDIUM)),
             exit = slideOutVertically(ShalevMotion.muelle()) { it } + fadeOut(ShalevMotion.tween(ShalevMotion.SHORT)),
         ) {
-            if (mostrado != null) Isla(state, mostrado, toque, arrastre)
+            if (mostrado != null) Isla(state, mostrado, toque) { arrastrando = it }
         }
     }
 }
@@ -231,33 +243,77 @@ private fun Isla(
     state: ShalevAvisosState,
     aviso: Aviso,
     toque: MutableInteractionSource,
-    arrastre: MutableInteractionSource,
+    onArrastre: (Boolean) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val oscuro = LocalShalevColors.current.isDark
-    // El desplazamiento sigue al dedo de forma síncrona (sin lanzar una corrutina por cada delta).
-    var desplazamiento by remember(aviso.id) { mutableFloatStateOf(0f) }
-    val umbral = with(LocalDensity.current) { 96.dp.toPx() }
+    val desplazamiento = remember(aviso.id) { Animatable(0f) }
+    var desplazamientoArrastrado by remember(aviso.id) { mutableFloatStateOf(0f) }
+    var enArrastre by remember(aviso.id) { mutableStateOf(false) }
+    val desplazamientoActual = if (enArrastre) desplazamientoArrastrado else desplazamiento.value
+    val density = LocalDensity.current
+    val umbral = with(density) { 96.dp.toPx() }
+    val umbralVelocidad = with(density) { UMBRAL_VELOCIDAD_DESCARTE_DP_SEGUNDO.dp.toPx() }
     Surface(
         modifier = Modifier
             .padding(horizontal = ShalevSpacing.md, vertical = ShalevSpacing.xs)
-            .offset { IntOffset(desplazamiento.roundToInt(), 0) }
-            .graphicsLayer { alpha = 1f - (abs(desplazamiento) / (umbral * 2)).coerceIn(0f, 0.6f) }
-            .draggable(
-                state = rememberDraggableState { d -> desplazamiento += d },
-                orientation = Orientation.Horizontal,
-                interactionSource = arrastre,
-                onDragStopped = { velocidad ->
-                    if (abs(desplazamiento) > umbral || abs(velocidad) > umbral * 8) {
-                        // Se cierra al soltar, sin esperar a ninguna animación: la salida la dibuja AnimatedVisibility (o
-                        // el siguiente aviso ocupa su sitio), así el cierre no depende de que corra un fotograma.
-                        if (desplazamiento == 0f) desplazamiento = sign(velocidad) * umbral
-                        state.cerrar(aviso)
-                    } else {
-                        animate(desplazamiento, 0f, animationSpec = ShalevMotion.muelle()) { v, _ -> desplazamiento = v }
+            .offset { IntOffset(desplazamientoActual.roundToInt(), 0) }
+            .graphicsLayer { alpha = 1f - (abs(desplazamientoActual) / (umbral * 2)).coerceIn(0f, 0.6f) }
+            .pointerInput(aviso.id, umbral, umbralVelocidad) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    desplazamiento.stop()
+                    var distancia = 0f
+                    val velocidad = VelocityTracker()
+                    velocidad.addPosition(down.uptimeMillis, down.position)
+
+                    val inicio = awaitHorizontalTouchSlopOrCancellation(down.id) { cambio, sobrepaso ->
+                        distancia += sobrepaso
+                        velocidad.addPosition(cambio.uptimeMillis, cambio.position)
+                        desplazamientoArrastrado = distancia
+                        enArrastre = true
+                        onArrastre(true)
+                        cambio.consume()
                     }
-                },
-            )
+                    if (inicio == null) {
+                        enArrastre = false
+                        onArrastre(false)
+                        launch { desplazamiento.animateTo(0f, animationSpec = ShalevMotion.muelle()) }
+                        return@awaitEachGesture
+                    }
+
+                    val completo = horizontalDrag(inicio.id) { cambio ->
+                        distancia += cambio.positionChange().x
+                        velocidad.addPosition(cambio.uptimeMillis, cambio.position)
+                        desplazamientoArrastrado = distancia
+                        cambio.consume()
+                    }
+                    val velocidadFinal = velocidad.calculateVelocity().x
+                    enArrastre = false
+                    onArrastre(false)
+                    desplazamiento.snapTo(distancia)
+
+                    if (completo && debeDescartarAviso(distancia, velocidadFinal, umbral, umbralVelocidad)) {
+                        val direccion = if (abs(distancia) >= umbral) sign(distancia) else sign(velocidadFinal)
+                        launch {
+                            desplazamiento.animateTo(
+                                targetValue = direccion * size.width,
+                                animationSpec = ShalevMotion.muelle(),
+                                initialVelocity = velocidadFinal,
+                            )
+                            state.cerrar(aviso)
+                        }
+                    } else {
+                        launch {
+                            desplazamiento.animateTo(
+                                targetValue = 0f,
+                                animationSpec = ShalevMotion.muelle(),
+                                initialVelocity = velocidadFinal,
+                            )
+                        }
+                    }
+                }
+            }
             .widthIn(max = ANCHO_ISLA_MAX)
             .then(if (state.abierta) Modifier.fillMaxWidth() else Modifier)
             // Píldora → tarjeta: la misma forma crece con un muelle sin rebote (interrumpible).

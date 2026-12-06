@@ -1,5 +1,24 @@
 # Shalev — Verificación real
 
+## Skills UI/UX/IX/IPV y depuración integral — 2026-12-06
+
+**Rama:** `arena/fc8a242d-shalev`, HEAD base `a458aea95548123a68cac3c264ae9d99ba6eea9a`; árbol de trabajo modificado, sin SHA de commit propio.
+
+| Comprobación | Resultado observado |
+|---|---|
+| `python3 -m unittest discover -s tools/verificacion/tests` | **Pasó**: 29 pruebas. |
+| `python3 tools/verificacion/botones.py` | **Pasó**: 0 incumplimientos. |
+| `npm ci` + `npm test` en `relay/` | **Pasó**: instalación limpia y 7 pruebas (incluye runtime local y WebSocket binario). |
+| `npm audit --audit-level=high` en `relay/` | **Pasó**: 0 vulnerabilidades tras fijar `ws` en `^8.23.1`. |
+| `npm run deploy -- --dry-run` en `relay/` | **Pasó**: Wrangler empaqueta Worker y bindings; no despliega. |
+| `python3 -m compileall -q tools`; `bash -n` en scripts shell; `git diff --check` | **Pasó**. |
+| Parseo Tree-sitter de los nueve archivos Kotlin modificados | **Pasó**: 0 errores sintácticos; esto no comprueba tipos, Room, Hilt ni APIs de Compose. |
+| `./gradlew shalevTests`, `shalevCheck`, Room/KSP, lint, instrumentados, Roborazzi | **No ejecutados**: el contenedor no tiene `java`/JDK ni Android SDK/`ANDROID_HOME`. |
+| `python3 tools/verificacion/api_minima.py` | **No ejecutado**: requiere `ANDROID_HOME`. |
+| Room/KSP y `MigrationTestHelper` para v21; TalkBack; prueba entre teléfonos | **Pendientes**, no se declaran validados. |
+
+**Conclusión:** el relay, herramientas Python y sintaxis de los archivos modificados quedaron comprobados. Los cambios Android se revisaron estáticamente, pero su compilación y pruebas de ejecución siguen pendientes de un runner con toolchain Android. El detalle de aplicación de las siete skills y los límites de alcance está en [docs/AUDITORIA_SKILLS_2026-12-06.md](AUDITORIA_SKILLS_2026-12-06.md).
+
 ## Limpieza de plataformas retiradas y depuración del repositorio — 2026-12-03
 
 **Rama:** `arena/315baae9-shalev`, basada en `ffab79c54abd4f3b05ca02d3b80fc65b48a2d54d`.

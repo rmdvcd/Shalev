@@ -68,8 +68,10 @@ local workerd/Miniflare (upgrade real WebSocket y retransmisión binaria).
 `WRANGLER_SEND_METRICS=false npx wrangler deploy --dry-run`: valida el empaquetado y bindings,
 pero NO despliega ni demuestra funcionamiento en la cuenta o los móviles reales.
 
-Los overrides de `undici` y `sharp` en package.json mantienen las dependencias de desarrollo
-sin las vulnerabilidades detectadas en las versiones transitivas de Miniflare 4.
+Los overrides de `undici`, `sharp` y `ws` en package.json mantienen las dependencias de desarrollo
+sin las vulnerabilidades detectadas en las versiones transitivas de Miniflare/Wrangler. `ws` se fija
+como mínimo en 8.23.1 por la vulnerabilidad de agotamiento de memoria en versiones anteriores.
+La comprobación es `npm audit --audit-level=high` junto con `npm test`.
 
 Antes de producción: compilar Android, ejecutar tests JVM/transportes y pruebas entre dos
 móviles en redes distintas (vincular, sincronizar, fotos, APK, desconexión, revocación,

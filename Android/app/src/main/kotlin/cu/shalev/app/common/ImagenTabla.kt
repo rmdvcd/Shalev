@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
+import cu.shalev.designsystem.token.ColorTokens
 import cu.shalev.domain.di.IoDispatcher
 import cu.shalev.domain.repository.PerfilRepository
 import cu.shalev.domain.service.TablaExport
@@ -63,12 +64,12 @@ open class ImagenTablaAndroid @Inject constructor(
     private val perfilRepo: PerfilRepository? = null,
 ) {
 
-    private val fondo = Color.WHITE
-    private val marca = Color.parseColor("#1F5F70")     // teal oscuro de la marca: AA sobre blanco
-    private val cabeceraFondo = Color.parseColor("#E3EEF1")
-    private val cebra = Color.parseColor("#F5F7F8")
-    private val texto = Color.parseColor("#1B1B1B")
-    private val secundario = Color.parseColor("#5F6368")
+    private val fondo = ColorTokens.EXPORT_BACKGROUND.toInt()
+    private val marca = ColorTokens.EXPORT_BRAND.toInt()
+    private val cabeceraFondo = ColorTokens.EXPORT_HEADER.toInt()
+    private val cebra = ColorTokens.EXPORT_ZEBRA.toInt()
+    private val texto = ColorTokens.EXPORT_TEXT.toInt()
+    private val secundario = ColorTokens.EXPORT_MUTED.toInt()
 
     /** [nombreBase] sin extensión: "Shalev_precios" → Shalev_precios_1.png, Shalev_precios_2.png… */
     open suspend fun renderizar(tabla: TablaExport, nombreBase: String): List<File> = withContext(io) {

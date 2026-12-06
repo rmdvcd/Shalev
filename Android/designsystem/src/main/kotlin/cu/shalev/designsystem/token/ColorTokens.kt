@@ -51,6 +51,16 @@ object ColorTokens {
     const val L_INVERSE_PRIMARY = SKY
     const val L_SCRIM = 0xFF000000
 
+    // ---- Exportaciones raster (PNG): mismos tonos de marca para tablas, tarjetas y licencia.
+    const val EXPORT_BACKGROUND = L_SURFACE
+    const val EXPORT_BRAND = 0xFF1F5F70
+    const val EXPORT_HEADER = 0xFFE3EEF1
+    const val EXPORT_ZEBRA = 0xFFF5F7F8
+    const val EXPORT_TEXT = 0xFF1B1B1B
+    const val EXPORT_MUTED = L_ON_SURFACE_VARIANT
+    const val EXPORT_PLACEHOLDER = TEAL
+    const val EXPORT_BORDER = L_OUTLINE
+
     // ---- Dark (elevación = superficies más claras, nunca sombras)
     // 0.21.3 (H7): grises con un toque del azul de marca (antes neutros #121212 / #1E1E1E / #282828…). Misma escala de
     // luminancia: los contrastes de texto no bajan de AA (ContrastTest.darkText y oscuroConTinteDeMarca).

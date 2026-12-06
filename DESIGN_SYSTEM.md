@@ -45,6 +45,8 @@ Android/designsystem/src/main/kotlin/cu/shalev/designsystem/
 - Por eso solo se usan como decoración: el icono y el fondo del splash.
 - Para texto y botones se usan sus variantes oscurecidas: secondary `#B4541A` y tertiary `#2F6F80`.
 
+**Exportaciones raster (PNG):** las tablas, tarjetas de producto e imagen del ID de licencia usan los tokens `ColorTokens.EXPORT_*` del mismo módulo. La marca exportada `#1F5F70`, el texto y las superficies se verifican en `ContrastTest`; el borde usa `L_OUTLINE` para conservar el contraste de componente. No repetir códigos hex en `Canvas`/`Paint`.
+
 **Un significado por color (0.21.1):**
 - `secondaryContainer` (naranja claro) = **solo avisos** (`BannerTone.Aviso`).
 - `tertiaryContainer` (petróleo claro) = acciones secundarias: `IconActionStyle.Tonal` (✕ Cancelar, − / +) y los mini botones del menú +.

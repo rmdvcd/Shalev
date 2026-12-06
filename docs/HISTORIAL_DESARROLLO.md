@@ -1,3 +1,11 @@
+## Aplicación de las skills UI/UX/IX/IPV y depuración (2026-12-06)
+
+- **Auditoría:** se revisaron las siete skills adjuntas contra la aplicación Android y el relay; el alcance y las brechas de POS que no son módulos actuales están documentados en `docs/AUDITORIA_SKILLS_2026-12-06.md`.
+- **Correcciones:** el swipe de la isla de avisos ahora sigue el dedo y asienta con `Animatable` + `VelocityTracker`; se añadieron pruebas de umbral y retorno corto. `RecorridoModulo` usa `collectAsStateWithLifecycle`. Los colores de PNG (tablas, tarjetas e ID de licencia) salen de `ColorTokens`, y el borde usa `L_OUTLINE`.
+- **Relay:** `ws` se actualiza a `^8.23.1` por un DoS de agotamiento de memoria en versiones anteriores; `npm audit` queda en cero vulnerabilidades.
+- **Verificado en este checkout:** 29 pruebas Python, 7 pruebas del relay, `npm audit --audit-level=high` sin vulnerabilidades, comprobación de empaquetado Wrangler en `--dry-run`, scripts shell (`bash -n`), `compileall`, `git diff --check` y parseo Tree-sitter de los archivos Kotlin modificados. El parseo sintáctico no valida tipos ni APIs Android.
+- **Pendiente de toolchain/dispositivo:** no hay Java/JDK ni Android SDK; no se ejecutaron Gradle, Room/KSP v21, lint, Robolectric, instrumentados, Roborazzi ni TalkBack. No se declara la aplicación Android compilada ni su UI validada en dispositivo.
+
 ## Solo queda la app Android: retiro de plataformas y depuración del repositorio (2026-12-03)
 
 - **Petición del dueño:** eliminar iOS y Web-Desktop y todas sus referencias en la app Android, y depurar el
