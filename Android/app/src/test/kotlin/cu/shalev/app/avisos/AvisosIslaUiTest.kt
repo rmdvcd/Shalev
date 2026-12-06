@@ -5,6 +5,7 @@ import android.os.Looper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.AccessibilityManager
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -137,6 +138,19 @@ class AvisosIslaUiTest {
         pintar(s)
         rule.onNodeWithTag(AvisosTags.ISLA).performTouchInput { swipeLeft(endX = left - width) }
         avanzar(500)
+        assertEquals(listOf("uno"), s.avisos.map { it.titulo })
+    }
+
+    @Test fun arrastreCortoRegresaAlOrigenSinDescartar() {
+        val s = ShalevAvisosState()
+        s.mostrar("uno", TipoAviso.ERROR)
+        pintar(s)
+        rule.onNodeWithTag(AvisosTags.ISLA).performTouchInput {
+            down(center)
+            moveBy(Offset(40f, 0f), delayMillis = 100)
+            up()
+        }
+        rule.waitForIdle()
         assertEquals(listOf("uno"), s.avisos.map { it.titulo })
     }
 

@@ -70,6 +70,7 @@ import cu.shalev.designsystem.component.ShalevTextField
 import cu.shalev.designsystem.component.ShalevTopBar
 import cu.shalev.designsystem.component.shalevContentWidth
 import cu.shalev.designsystem.icon.ShalevIcons
+import cu.shalev.designsystem.token.ColorTokens
 import cu.shalev.designsystem.token.ShalevSize
 import cu.shalev.designsystem.token.ShalevSpacing
 import cu.shalev.designsystem.component.rememberAvisos
@@ -297,13 +298,13 @@ internal fun exportarIdImagen(contexto: Context, id: String, nombreNegocio: Stri
     val alto = 640
     val bmp = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)
-    canvas.drawColor(android.graphics.Color.WHITE)
+    canvas.drawColor(ColorTokens.EXPORT_BACKGROUND.toInt())
 
-    val marcaColor = android.graphics.Color.parseColor("#1F5F70")
-    val textoColor = android.graphics.Color.parseColor("#1B1B1B")
-    val secundarioColor = android.graphics.Color.parseColor("#5F6368")
-    val fondoCaja = android.graphics.Color.parseColor("#F5F7F8")
-    val bordeCaja = android.graphics.Color.parseColor("#BDC1C6")
+    val marcaColor = ColorTokens.EXPORT_BRAND.toInt()
+    val textoColor = ColorTokens.EXPORT_TEXT.toInt()
+    val secundarioColor = ColorTokens.EXPORT_MUTED.toInt()
+    val fondoCaja = ColorTokens.EXPORT_ZEBRA.toInt()
+    val bordeCaja = ColorTokens.EXPORT_BORDER.toInt()
 
     val m = 54f
     val negocio = nombreNegocio.trim().ifBlank { "Shalev" }

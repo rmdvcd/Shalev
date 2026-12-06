@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -54,7 +54,7 @@ fun RecorridoModulo(
         return
     }
     // Hasta leer DataStore se asume «visto» para que el recorrido nunca parpadee al entrar.
-    val visto by remember(recorrido, viewModel) { viewModel.visto(recorrido) }.collectAsState(initial = true)
+    val visto by remember(recorrido, viewModel) { viewModel.visto(recorrido) }.collectAsStateWithLifecycle(initialValue = true)
     RecorridoModulo(
         pasos = recorrido.pasos,
         visto = visto,

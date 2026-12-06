@@ -82,6 +82,15 @@ class ContrastTest {
         check("secundario 65% / containerHigh", blend(T.D_ON_SURFACE, T.D_SURFACE_CONTAINER_HIGH, T.SECONDARY_ALPHA), T.D_SURFACE_CONTAINER_HIGH, TEXT)
     }
 
+    @Test fun rasterExportTokensRemainReadable() {
+        check("exportación marca/fondo", T.EXPORT_BRAND, T.EXPORT_BACKGROUND, TEXT)
+        check("exportación texto/fondo", T.EXPORT_TEXT, T.EXPORT_BACKGROUND, TEXT)
+        check("exportación texto/cabecera", T.EXPORT_TEXT, T.EXPORT_HEADER, TEXT)
+        check("exportación texto/cebra", T.EXPORT_TEXT, T.EXPORT_ZEBRA, TEXT)
+        check("borde de exportación/fondo", T.EXPORT_BORDER, T.EXPORT_BACKGROUND, UI)
+        assertTrue(T.EXPORT_PLACEHOLDER == T.TEAL)
+    }
+
     @Test fun uiComponents() {
         check("L outline (bordes de campos)", T.L_OUTLINE, T.L_SURFACE, UI)
         check("D outline", T.D_OUTLINE, T.D_SURFACE, UI)

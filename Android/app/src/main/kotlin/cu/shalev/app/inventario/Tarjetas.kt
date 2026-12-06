@@ -14,6 +14,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import cu.shalev.app.common.ArchivosApp
+import cu.shalev.designsystem.token.ColorTokens
 import cu.shalev.core.money.Money
 import cu.shalev.domain.di.IoDispatcher
 import cu.shalev.domain.model.Producto
@@ -51,11 +52,11 @@ open class TarjetasAndroid @Inject constructor(
     private val perfilRepo: PerfilRepository? = null,
 ) {
 
-    private val fondo = Color.parseColor("#F8F9FA")
-    private val marca = Color.parseColor("#1F5F70")   // teal oscuro de la marca: contraste AA sobre blanco
-    private val placeholder = Color.parseColor("#478EA1")
-    private val texto = Color.parseColor("#1B1B1B")
-    private val secundario = Color.parseColor("#5F6368")
+    private val fondo = ColorTokens.EXPORT_BACKGROUND.toInt()
+    private val marca = ColorTokens.EXPORT_BRAND.toInt()
+    private val placeholder = ColorTokens.EXPORT_PLACEHOLDER.toInt()
+    private val texto = ColorTokens.EXPORT_TEXT.toInt()
+    private val secundario = ColorTokens.EXPORT_MUTED.toInt()
 
     open suspend fun renderizar(productos: List<Producto>): List<File> = renderizar(productos, "")
 
